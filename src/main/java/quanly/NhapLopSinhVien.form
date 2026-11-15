@@ -132,9 +132,12 @@
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="btnLopPhucHoi" max="32767" attributes="0"/>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
-                      <Component id="btnLopTim" max="32767" attributes="0"/>
-                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="btnLopGhi" max="32767" attributes="0"/>
+                  </Group>
+                  <Group type="102" attributes="0">
+                      <Component id="txtLopTim" max="32767" attributes="0"/>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Component id="btnLopTim" min="-2" pref="110" max="-2" attributes="0"/>
                   </Group>
                   <Component id="scrTblLop" max="32767" attributes="0"/>
               </Group>
@@ -154,8 +157,12 @@
                           <Component id="btnLopXoa" min="-2" pref="38" max="-2" attributes="0"/>
                           <Component id="btnLopHieuChinh" min="-2" pref="38" max="-2" attributes="0"/>
                           <Component id="btnLopPhucHoi" min="-2" pref="38" max="-2" attributes="0"/>
-                          <Component id="btnLopTim" min="-2" pref="38" max="-2" attributes="0"/>
                           <Component id="btnLopGhi" min="-2" pref="38" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Component id="txtLopTim" min="-2" pref="38" max="-2" attributes="0"/>
+                          <Component id="btnLopTim" min="-2" pref="38" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace pref="8" max="32767" attributes="0"/>
                       <Component id="scrTblLop" min="-2" pref="298" max="-2" attributes="0"/>
@@ -388,6 +395,20 @@
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnLopGhiActionPerformed"/>
               </Events>
             </Component>
+            <Component class="javax.swing.JTextField" name="txtLopTim">
+              <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                </Property>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="14" style="0"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="36" green="2b" red="24" type="rgb"/>
+                </Property>
+                <Property name="toolTipText" type="java.lang.String" value="Nhập mã hoặc tên lớp để tìm (để trống để tải lại tất cả)"/>
+              </Properties>
+            </Component>
             <Container class="javax.swing.JScrollPane" name="scrTblLop">
 
               <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
@@ -450,9 +471,12 @@
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="btnSVPhucHoi" pref="91" max="32767" attributes="0"/>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
-                      <Component id="btnSVTim" pref="79" max="32767" attributes="0"/>
-                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="btnSVGhi" pref="81" max="32767" attributes="0"/>
+                  </Group>
+                  <Group type="102" attributes="0">
+                      <Component id="txtSVTim" max="32767" attributes="0"/>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Component id="btnSVTim" min="-2" pref="110" max="-2" attributes="0"/>
                   </Group>
                   <Component id="scrTblSinhVien" max="32767" attributes="0"/>
               </Group>
@@ -482,8 +506,12 @@
                           <Component id="btnSVXoa" min="-2" pref="38" max="-2" attributes="0"/>
                           <Component id="btnSVHieuChinh" min="-2" pref="38" max="-2" attributes="0"/>
                           <Component id="btnSVPhucHoi" min="-2" pref="38" max="-2" attributes="0"/>
-                          <Component id="btnSVTim" min="-2" pref="38" max="-2" attributes="0"/>
                           <Component id="btnSVGhi" min="-2" pref="38" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Component id="txtSVTim" min="-2" pref="38" max="-2" attributes="0"/>
+                          <Component id="btnSVTim" min="-2" pref="38" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="scrTblSinhVien" pref="154" max="32767" attributes="0"/>
@@ -905,6 +933,20 @@
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnSVGhiActionPerformed"/>
               </Events>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtSVTim">
+              <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
+                </Property>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="14" style="0"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="36" green="2b" red="24" type="rgb"/>
+                </Property>
+                <Property name="toolTipText" type="java.lang.String" value="Nhập mã, họ tên hoặc địa chỉ sinh viên để tìm (để trống để tải lại tất cả)"/>
+              </Properties>
             </Component>
             <Container class="javax.swing.JScrollPane" name="scrTblSinhVien">
 

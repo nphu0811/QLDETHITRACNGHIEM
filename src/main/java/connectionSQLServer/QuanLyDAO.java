@@ -34,9 +34,23 @@ public final class QuanLyDAO {
         }
     }
 
+    private static String chuanHoaTuKhoa(String tuKhoa) {
+        if (tuKhoa == null) return null;
+        String sach = tuKhoa.strip();
+        return sach.isEmpty() ? null : sach;
+    }
+
     public static ArrayList<MonHoc> layMonHoc(sessionGiaoVien giaoVien) throws SQLException {
         ArrayList<MonHoc> danhSach = new ArrayList<>();
         for (Object[] dong : layDanhMucMonHoc(giaoVien)) {
+            danhSach.add(new MonHoc((String) dong[0], (String) dong[1]));
+        }
+        return danhSach;
+    }
+
+    public static ArrayList<MonHoc> timMonHoc(sessionGiaoVien giaoVien, String tuKhoa) throws SQLException {
+        ArrayList<MonHoc> danhSach = new ArrayList<>();
+        for (Object[] dong : doc(giaoVien, "{call dbo.SP_TimMonHoc(?)}", chuanHoaTuKhoa(tuKhoa))) {
             danhSach.add(new MonHoc((String) dong[0], (String) dong[1]));
         }
         return danhSach;
@@ -52,9 +66,19 @@ public final class QuanLyDAO {
         return doc(giaoVien, "{call dbo.SP_LayLopQuanLy}");
     }
 
+    public static ArrayList<Object[]> timLop(sessionGiaoVien giaoVien, String tuKhoa)
+            throws SQLException {
+        return doc(giaoVien, "{call dbo.SP_TimLopQuanLy(?)}", chuanHoaTuKhoa(tuKhoa));
+    }
+
     public static ArrayList<Object[]> laySinhVien(sessionGiaoVien giaoVien, String maLop)
             throws SQLException {
         return doc(giaoVien, "{call dbo.SP_LaySinhVienQuanLy(?)}", maLop);
+    }
+
+    public static ArrayList<Object[]> timSinhVien(sessionGiaoVien giaoVien, String maLop, String tuKhoa)
+            throws SQLException {
+        return doc(giaoVien, "{call dbo.SP_TimSinhVienQuanLy(?, ?)}", maLop, chuanHoaTuKhoa(tuKhoa));
     }
 
     public static ArrayList<Object[]> layGiaoVien(sessionGiaoVien giaoVien)
@@ -62,9 +86,19 @@ public final class QuanLyDAO {
         return doc(giaoVien, "{call dbo.SP_LayGiaoVienQuanLy}");
     }
 
+    public static ArrayList<Object[]> timGiaoVien(sessionGiaoVien giaoVien, String tuKhoa)
+            throws SQLException {
+        return doc(giaoVien, "{call dbo.SP_TimGiaoVienQuanLy(?)}", chuanHoaTuKhoa(tuKhoa));
+    }
+
     public static ArrayList<Object[]> layBoDe(sessionGiaoVien giaoVien)
             throws SQLException {
         return doc(giaoVien, "{call dbo.SP_LayBoDeQuanLy}");
+    }
+
+    public static ArrayList<Object[]> timBoDe(sessionGiaoVien giaoVien, String tuKhoa)
+            throws SQLException {
+        return doc(giaoVien, "{call dbo.SP_TimBoDeQuanLy(?)}", chuanHoaTuKhoa(tuKhoa));
     }
 
     public static Object[] demCauHoiThi(sessionGiaoVien giaoVien, String maMH, String trinhDo)

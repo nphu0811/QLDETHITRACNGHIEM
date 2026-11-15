@@ -1,7 +1,5 @@
 package quanly;
 
-import java.awt.Component;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
@@ -19,9 +17,7 @@ import javax.swing.AbstractAction;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
@@ -33,7 +29,12 @@ import javax.swing.text.JTextComponent;
 final class DotChinhSua {
     private enum CheDo { XEM, THEM, HIEU_CHINH }
 
-    record Nut(JButton them, JButton hieuChinh, JButton xoa, JButton ghi, JButton phucHoi, JButton tim) {}
+    record Nut(JButton them, JButton hieuChinh, JButton xoa, JButton ghi, JButton phucHoi, JButton tim, JTextField oTim) {
+        Nut(JButton them, JButton hieuChinh, JButton xoa, JButton ghi, JButton phucHoi, JButton tim) {
+            this(them, hieuChinh, xoa, ghi, phucHoi, tim, null);
+        }
+    }
+
     private record Buoc(int dong, Object[] truoc, Object[] sau) {}
 
     @FunctionalInterface
@@ -98,6 +99,11 @@ final class DotChinhSua {
                 combo.addActionListener(e -> capNhatNutNhap());
             }
         }
+        if (nut.oTim != null && nut.tim != null) {
+            nut.oTim.addActionListener(e -> {
+                if (!dangNhap() && nut.tim.isEnabled()) nut.tim.doClick();
+            });
+        }
     }
 
     boolean dangNhap() {
@@ -120,6 +126,9 @@ final class DotChinhSua {
         if (nut.tim != null) {
             nut.tim.setEnabled(choPhep);
             nut.tim.setText(dangNhap() ? "Hủy" : "Tìm");
+        }
+        if (nut.oTim != null) {
+            nut.oTim.setEnabled(xem);
         }
         nut.phucHoi.setEnabled(xem);
         nut.ghi.setEnabled(false);
@@ -182,7 +191,7 @@ final class DotChinhSua {
             List<Object[]> truoc = new ArrayList<>();
             List<Object[]> sau = new ArrayList<>();
             if (dangThem()) {
-                for (int i = 0; i < model.getRowCount(); i++) sau.add(docDong(i));
+                for (int i = bangGoc.size(); i < model.getRowCount(); i++) sau.add(docDong(i));
             } else {
                 for (int dong : dongDaSua) {
                     truoc.add(bangGoc.get(dong));
@@ -408,20 +417,5 @@ final class DotChinhSua {
 
     static String chuoi(Object[] dong, int cot) {
         return dong == null ? "" : Objects.toString(dong[cot], "");
-    }
-
-    static String[] tuKhoa(Component cha, String... nhan) {
-        JPanel panel = new JPanel(new GridLayout(0, 2, 8, 6));
-        JTextField[] oNhap = new JTextField[nhan.length];
-        for (int i = 0; i < nhan.length; i++) {
-            panel.add(new JLabel(nhan[i]));
-            oNhap[i] = new JTextField(16);
-            panel.add(oNhap[i]);
-        }
-        if (JOptionPane.showConfirmDialog(cha, panel, "Tìm (để trống để xem tất cả)",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return null;
-        String[] giaTri = new String[nhan.length];
-        for (int i = 0; i < nhan.length; i++) giaTri[i] = oNhap[i].getText().strip();
-        return giaTri;
     }
 }

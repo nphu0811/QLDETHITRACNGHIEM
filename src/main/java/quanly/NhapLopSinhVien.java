@@ -52,10 +52,10 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         txtNgaySinh = lichNgaySinh.getComponentDateTextField();
         txtNgaySinh.setDisabledTextColor(new java.awt.Color(36, 43, 54));
         dotLop = new DotChinhSua(tblLop,
-                new DotChinhSua.Nut(btnLopThem, btnLopHieuChinh, btnLopXoa, btnLopGhi, btnLopPhucHoi, btnLopTim),
+                new DotChinhSua.Nut(btnLopThem, btnLopHieuChinh, btnLopXoa, btnLopGhi, btnLopPhucHoi, btnLopTim, txtLopTim),
                 this::docLop, this::dienLop, this::baoLoi, List.of(txtMaLop, txtTenLop), List.of(txtMaLop), 0);
         dotSV = new DotChinhSua(tblSinhVien,
-                new DotChinhSua.Nut(btnSVThem, btnSVHieuChinh, btnSVXoa, btnSVGhi, btnSVPhucHoi, btnSVTim),
+                new DotChinhSua.Nut(btnSVThem, btnSVHieuChinh, btnSVXoa, btnSVGhi, btnSVPhucHoi, btnSVTim, txtSVTim),
                 this::docSinhVien, this::dienSinhVien, this::baoLoi,
                 List.of(txtMaSV, txtHoSV, txtTenSV, txtNgaySinh, txtDiaChiSV), List.of(txtMaSV), 0);
         if (nguoiDung != null && nguoiDung.coKetNoi()) taiLop();
@@ -79,6 +79,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
     private void taiLop() {
         try {
             danhSachLop = QuanLyDAO.layLop(nguoiDung);
+            txtLopTim.setText("");
             napBang(tblLop, danhSachLop);
             chonLopTrongBang();
         } catch (SQLException e) {
@@ -104,12 +105,14 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
 
     private void taiSinhVien() {
         try {
-            danhSachSinhVien = lopDangChon.isEmpty() ? new ArrayList<>()
+            danhSachSinhVien = (lopDangChon.isEmpty() || nguoiDung == null || !nguoiDung.coKetNoi())
+                    ? new ArrayList<>()
                     : QuanLyDAO.laySinhVien(nguoiDung, lopDangChon);
         } catch (SQLException e) {
             danhSachSinhVien = new ArrayList<>();
             baoLoi(e);
         }
+        txtSVTim.setText("");
         napBang(tblSinhVien, danhSachSinhVien);
         if (tblSinhVien.getRowCount() > 0) tblSinhVien.setRowSelectionInterval(0, 0);
         dienSinhVien(dongDaChon(tblSinhVien));
@@ -191,10 +194,6 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         return dong;
     }
 
-    private boolean khop(Object giaTri, String tuKhoa) {
-        return Objects.toString(giaTri, "").toLowerCase(Locale.ROOT).contains(tuKhoa.toLowerCase(Locale.ROOT));
-    }
-
     private void baoLoi(SQLException e) {
         String noiDung = switch (e.getErrorCode()) {
             case 2601, 2627 -> "Mã đã tồn tại.";
@@ -225,6 +224,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         btnLopPhucHoi = new javax.swing.JButton();
         btnLopTim = new javax.swing.JButton();
         btnLopGhi = new javax.swing.JButton();
+        txtLopTim = new javax.swing.JTextField();
         scrTblLop = new javax.swing.JScrollPane();
         tblLop = new javax.swing.JTable();
         pnlSinhVien = new javax.swing.JPanel();
@@ -253,6 +253,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         btnSVPhucHoi = new javax.swing.JButton();
         btnSVTim = new javax.swing.JButton();
         btnSVGhi = new javax.swing.JButton();
+        txtSVTim = new javax.swing.JTextField();
         scrTblSinhVien = new javax.swing.JScrollPane();
         tblSinhVien = new javax.swing.JTable();
 
@@ -375,6 +376,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         btnLopGhi.setFocusPainted(false);
         btnLopGhi.addActionListener(this::btnLopGhiActionPerformed);
 
+        txtLopTim.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtLopTim.setForeground(new java.awt.Color(36, 43, 54));
+        txtLopTim.setBackground(new java.awt.Color(255, 255, 255));
+        txtLopTim.setToolTipText("Nhập mã hoặc tên lớp để tìm (để trống để tải lại tất cả)");
+
         tblLop.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         tblLop.setRowHeight(28);
         tblLop.setAutoCreateRowSorter(true);
@@ -421,9 +427,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
                 .addGap(8, 8, 8)
                 .addComponent(btnLopPhucHoi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
-                .addComponent(btnLopTim, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
                 .addComponent(btnLopGhi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(pnlLopLayout.createSequentialGroup()
+                .addComponent(txtLopTim)
+                .addGap(8, 8, 8)
+                .addComponent(btnLopTim, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addComponent(scrTblLop)
         );
         pnlLopLayout.setVerticalGroup(
@@ -440,8 +448,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
                     .addComponent(btnLopXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnLopHieuChinh, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnLopPhucHoi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnLopTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnLopGhi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(pnlLopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtLopTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnLopTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 8, Short.MAX_VALUE)
                 .addComponent(scrTblLop, javax.swing.GroupLayout.PREFERRED_SIZE, 298, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -649,6 +660,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         btnSVGhi.setFocusPainted(false);
         btnSVGhi.addActionListener(this::btnSVGhiActionPerformed);
 
+        txtSVTim.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtSVTim.setForeground(new java.awt.Color(36, 43, 54));
+        txtSVTim.setBackground(new java.awt.Color(255, 255, 255));
+        txtSVTim.setToolTipText("Nhập mã, họ tên hoặc địa chỉ sinh viên để tìm (để trống để tải lại tất cả)");
+
         tblSinhVien.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         tblSinhVien.setRowHeight(28);
         tblSinhVien.setAutoCreateRowSorter(true);
@@ -703,9 +719,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
                 .addGap(8, 8, 8)
                 .addComponent(btnSVPhucHoi, javax.swing.GroupLayout.DEFAULT_SIZE, 91, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
-                .addComponent(btnSVTim, javax.swing.GroupLayout.DEFAULT_SIZE, 79, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
                 .addComponent(btnSVGhi, javax.swing.GroupLayout.DEFAULT_SIZE, 81, Short.MAX_VALUE))
+            .addGroup(pnlSinhVienLayout.createSequentialGroup()
+                .addComponent(txtSVTim)
+                .addGap(8, 8, 8)
+                .addComponent(btnSVTim, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addComponent(scrTblSinhVien)
         );
         pnlSinhVienLayout.setVerticalGroup(
@@ -730,8 +748,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
                     .addComponent(btnSVXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSVHieuChinh, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSVPhucHoi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSVTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSVGhi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(pnlSinhVienLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtSVTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSVTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(8, 8, 8)
                 .addComponent(scrTblSinhVien, javax.swing.GroupLayout.DEFAULT_SIZE, 154, Short.MAX_VALUE)
                 .addContainerGap())
@@ -828,16 +849,17 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
             capNhatCheDo();
             return;
         }
-        String[] tuKhoa = DotChinhSua.tuKhoa(pnlNoiDung, "Mã lớp", "Tên lớp");
-        if (tuKhoa == null) return;
-        ArrayList<Object[]> ketQua = new ArrayList<>();
-        for (Object[] dong : danhSachLop) {
-            if (khop(dong[0], tuKhoa[0]) && khop(dong[1], tuKhoa[1])) {
-                ketQua.add(dong);
-            }
+        String tuKhoa = txtLopTim.getText().strip();
+        if (tuKhoa.isEmpty()) {
+            taiLop();
+            return;
         }
-        napBang(tblLop, ketQua);
-        chonLopTrongBang();
+        try {
+            napBang(tblLop, QuanLyDAO.timLop(nguoiDung, tuKhoa));
+            chonLopTrongBang();
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
     }//GEN-LAST:event_btnLopTimActionPerformed
 
     private void btnLopGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopGhiActionPerformed
@@ -891,17 +913,19 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
             capNhatCheDo();
             return;
         }
-        String[] tuKhoa = DotChinhSua.tuKhoa(pnlNoiDung, "Mã sinh viên", "Họ", "Tên");
-        if (tuKhoa == null) return;
-        ArrayList<Object[]> ketQua = new ArrayList<>();
-        for (Object[] dong : danhSachSinhVien) {
-            if (khop(dong[0], tuKhoa[0]) && khop(dong[1], tuKhoa[1]) && khop(dong[2], tuKhoa[2])) {
-                ketQua.add(dong);
-            }
+        String tuKhoa = txtSVTim.getText().strip();
+        if (tuKhoa.isEmpty()) {
+            taiSinhVien();
+            return;
         }
-        napBang(tblSinhVien, ketQua);
-        dienSinhVien(null);
-        capNhatCheDo();
+        if (lopDangChon.isEmpty()) return;
+        try {
+            napBang(tblSinhVien, QuanLyDAO.timSinhVien(nguoiDung, lopDangChon, tuKhoa));
+            dienSinhVien(null);
+            capNhatCheDo();
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
     }//GEN-LAST:event_btnSVTimActionPerformed
 
     private void btnSVGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVGhiActionPerformed
@@ -978,9 +1002,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
     private javax.swing.JTextField txtDiaChiSV;
     private javax.swing.JTextField txtHoSV;
     private javax.swing.JTextField txtLopSV;
+    private javax.swing.JTextField txtLopTim;
     private javax.swing.JTextField txtMaLop;
     private javax.swing.JTextField txtMaSV;
     private com.github.lgooddatepicker.components.DatePicker lichNgaySinh;
+    private javax.swing.JTextField txtSVTim;
     private javax.swing.JTextField txtTenLop;
     private javax.swing.JTextField txtTenSV;
     // End of variables declaration//GEN-END:variables

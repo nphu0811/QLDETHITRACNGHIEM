@@ -4,7 +4,6 @@ import connectionSQLServer.QuanLyDAO;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
@@ -20,8 +19,6 @@ public class NhapMonHoc extends javax.swing.JFrame {
     private final DefaultTableModel bangMonHoc;
     private final DotChinhSua dot;
     private ArrayList<MonHoc> danhSachMonHoc = new ArrayList<>();
-    private String maTim = "";
-    private String tenTim = "";
 
     public NhapMonHoc() {
         this(null);
@@ -35,7 +32,7 @@ public class NhapMonHoc extends javax.swing.JFrame {
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
 
-        dot = new DotChinhSua(tblMonHoc, new DotChinhSua.Nut(btnThem, btnHieuChinh, btnXoa, btnGhi, btnPhucHoi, btnTim),
+        dot = new DotChinhSua(tblMonHoc, new DotChinhSua.Nut(btnThem, btnHieuChinh, btnXoa, btnGhi, btnPhucHoi, btnTim, txtTim),
                 this::docMonHoc, this::dienMonHoc, this::baoLoi, List.of(txtMaMH, txtTenMH), List.of(txtMaMH), 0);
         if (nguoiDung != null && nguoiDung.coKetNoi()) taiDanhSachMonHoc();
         capNhatCheDo();
@@ -53,19 +50,14 @@ public class NhapMonHoc extends javax.swing.JFrame {
             return;
         }
 
-        maTim = "";
-        tenTim = "";
-        hienThiDanhSach();
+        txtTim.setText("");
+        napBangMonHoc(danhSachMonHoc);
     }
 
-    private void hienThiDanhSach() {
+    private void napBangMonHoc(List<MonHoc> danhSach) {
         bangMonHoc.setRowCount(0);
-        for (MonHoc mon : danhSachMonHoc) {
-            String ma = mon.getMaMH().toLowerCase(Locale.ROOT);
-            String ten = mon.getTenMH() == null ? "" : mon.getTenMH().toLowerCase(Locale.ROOT);
-            if (ma.contains(maTim) && ten.contains(tenTim)) {
-                bangMonHoc.addRow(new Object[]{mon.getMaMH(), mon.getTenMH()});
-            }
+        for (MonHoc mon : danhSach) {
+            bangMonHoc.addRow(new Object[]{mon.getMaMH(), mon.getTenMH()});
         }
         capNhatCheDo();
     }
@@ -233,6 +225,12 @@ public class NhapMonHoc extends javax.swing.JFrame {
         btnGhi.setContentAreaFilled(true);
         btnGhi.setFocusPainted(false);
         btnGhi.addActionListener(this::btnGhiActionPerformed);
+        txtTim = new javax.swing.JTextField();
+        txtTim.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtTim.setForeground(new java.awt.Color(36, 43, 54));
+        txtTim.setBackground(new java.awt.Color(255, 255, 255));
+        txtTim.setEditable(true);
+        txtTim.setToolTipText("Nhập mã hoặc tên môn học để tìm (để trống để tải lại tất cả)");
         lblDanhSach = new javax.swing.JLabel();
         lblDanhSach.setText("Danh sách môn học");
         lblDanhSach.setFont(new java.awt.Font("Segoe UI", 1, 16));
@@ -273,9 +271,11 @@ public class NhapMonHoc extends javax.swing.JFrame {
                 .addGap(8, 8, 8)
                 .addComponent(btnPhucHoi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
-                .addComponent(btnTim, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
                 .addComponent(btnGhi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(pnlNoiDungLayout.createSequentialGroup()
+                .addComponent(txtTim, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(8, 8, 8)
+                .addComponent(btnTim, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
                 .addComponent(lblDanhSach, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
@@ -297,8 +297,11 @@ public class NhapMonHoc extends javax.swing.JFrame {
                     .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnHieuChinh, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnPhucHoi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnGhi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(8, 8, 8)
                 .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblDanhSach, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -352,8 +355,7 @@ public class NhapMonHoc extends javax.swing.JFrame {
 
         try {
             QuanLyDAO.xoaMonHoc(nguoiDung, maMH, tenMH);
-            danhSachMonHoc.removeIf(mon -> maMH.equals(mon.getMaMH()));
-            hienThiDanhSach();
+            taiDanhSachMonHoc();
             txtMaMH.setText("");
             txtTenMH.setText("");
         } catch (SQLException e) {
@@ -378,11 +380,17 @@ public class NhapMonHoc extends javax.swing.JFrame {
             capNhatCheDo();
             return;
         }
-        String[] tuKhoa = DotChinhSua.tuKhoa(pnlNoiDung, "Mã môn học", "Tên môn học");
-        if (tuKhoa == null) return;
-        maTim = tuKhoa[0].toLowerCase(Locale.ROOT);
-        tenTim = tuKhoa[1].toLowerCase(Locale.ROOT);
-        hienThiDanhSach();
+        String tuKhoa = txtTim.getText().strip();
+        if (tuKhoa.isEmpty()) {
+            taiDanhSachMonHoc();
+        } else {
+            try {
+                napBangMonHoc(QuanLyDAO.timMonHoc(nguoiDung, tuKhoa));
+            } catch (SQLException e) {
+                baoLoi(e);
+                return;
+            }
+        }
         dienMonHoc(null);
     }//GEN-LAST:event_btnTimActionPerformed
 
@@ -421,6 +429,7 @@ public class NhapMonHoc extends javax.swing.JFrame {
     private javax.swing.JButton btnPhucHoi;
     private javax.swing.JButton btnTim;
     private javax.swing.JButton btnGhi;
+    private javax.swing.JTextField txtTim;
     private javax.swing.JLabel lblDanhSach;
     private javax.swing.JScrollPane scrTblMonHoc;
     private javax.swing.JTable tblMonHoc;

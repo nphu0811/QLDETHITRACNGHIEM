@@ -1,7 +1,6 @@
 package quanly;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
@@ -36,7 +35,7 @@ public class NhapBoDe extends javax.swing.JFrame {
 
         txtMaGV.setEditable(false);
         tblBoDe.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        dot = new DotChinhSua(tblBoDe, new DotChinhSua.Nut(btnThem, btnHieuChinh, btnXoa, btnGhi, btnPhucHoi, btnTim),
+        dot = new DotChinhSua(tblBoDe, new DotChinhSua.Nut(btnThem, btnHieuChinh, btnXoa, btnGhi, btnPhucHoi, btnTim, txtTuKhoa),
                 this::docCauHoi, this::dienCauHoi, this::baoLoi,
                 List.of(cboMonHoc, cboTrinhDo, txtNoiDung, txtPhuongAnA, txtPhuongAnB, txtPhuongAnC, txtPhuongAnD, cboDapAn),
                 List.of(), 0);
@@ -65,12 +64,12 @@ public class NhapBoDe extends javax.swing.JFrame {
     private void capNhatCheDo() {
         boolean daDangNhap = nguoiDung != null && nguoiDung.coKetNoi();
         dot.capNhatGiaoDien(daDangNhap);
-        txtTuKhoa.setEditable(daDangNhap && !dot.dangNhap());
     }
 
     private void taiBoDe() {
         try {
             danhSachCauHoi = QuanLyDAO.layBoDe(nguoiDung);
+            txtTuKhoa.setText("");
             napBang(tblBoDe, danhSachCauHoi);
             dienCauHoi(null);
             capNhatCheDo();
@@ -152,10 +151,6 @@ public class NhapBoDe extends javax.swing.JFrame {
             dong[cot] = bang.getModel().getValueAt(dongModel, cot);
         }
         return dong;
-    }
-
-    private boolean khop(Object giaTri, String tuKhoa) {
-        return Objects.toString(giaTri, "").toLowerCase(Locale.ROOT).contains(tuKhoa.toLowerCase(Locale.ROOT));
     }
 
     private void baoLoi(SQLException e) {
@@ -306,31 +301,6 @@ public class NhapBoDe extends javax.swing.JFrame {
                 .addGap(8, 8, 8)
                 .addGroup(pnlCboDapAnLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(cboDapAn, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))));
-        pnlTxtTuKhoa = new javax.swing.JPanel();
-        pnlTxtTuKhoa.setBackground(new java.awt.Color(255, 255, 255));
-        lblTxtTuKhoa = new javax.swing.JLabel();
-        lblTxtTuKhoa.setText("Tìm câu hỏi");
-        lblTxtTuKhoa.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lblTxtTuKhoa.setForeground(new java.awt.Color(36, 43, 54));
-        txtTuKhoa = new javax.swing.JTextField();
-        txtTuKhoa.setFont(new java.awt.Font("Segoe UI", 0, 14));
-        txtTuKhoa.setForeground(new java.awt.Color(36, 43, 54));
-        txtTuKhoa.setBackground(new java.awt.Color(255, 255, 255));
-        txtTuKhoa.setEditable(true);
-        javax.swing.GroupLayout pnlTxtTuKhoaLayout = new javax.swing.GroupLayout(pnlTxtTuKhoa);
-        pnlTxtTuKhoa.setLayout(pnlTxtTuKhoaLayout);
-        pnlTxtTuKhoaLayout.setHorizontalGroup(pnlTxtTuKhoaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlTxtTuKhoaLayout.createSequentialGroup()
-                .addComponent(lblTxtTuKhoa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(pnlTxtTuKhoaLayout.createSequentialGroup()
-                .addComponent(txtTuKhoa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)));
-        pnlTxtTuKhoaLayout.setVerticalGroup(pnlTxtTuKhoaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlTxtTuKhoaLayout.createSequentialGroup()
-                .addGroup(pnlTxtTuKhoaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTxtTuKhoa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(8, 8, 8)
-                .addGroup(pnlTxtTuKhoaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtTuKhoa, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))));
         pnlTxtNoiDung = new javax.swing.JPanel();
         pnlTxtNoiDung.setBackground(new java.awt.Color(255, 255, 255));
         lblTxtNoiDung = new javax.swing.JLabel();
@@ -514,6 +484,12 @@ public class NhapBoDe extends javax.swing.JFrame {
         btnGhi.setContentAreaFilled(true);
         btnGhi.setFocusPainted(false);
         btnGhi.addActionListener(this::btnGhiActionPerformed);
+        txtTuKhoa = new javax.swing.JTextField();
+        txtTuKhoa.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtTuKhoa.setForeground(new java.awt.Color(36, 43, 54));
+        txtTuKhoa.setBackground(new java.awt.Color(255, 255, 255));
+        txtTuKhoa.setEditable(true);
+        txtTuKhoa.setToolTipText("Nhập số câu, mã môn học, nội dung hoặc mã GV để tìm (để trống để tải lại tất cả)");
         scrTblBoDe = new javax.swing.JScrollPane();
         tblBoDe = new javax.swing.JTable();
         tblBoDe.setFont(new java.awt.Font("Segoe UI", 0, 13));
@@ -550,9 +526,7 @@ public class NhapBoDe extends javax.swing.JFrame {
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
                 .addComponent(pnlTxtCauHoi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
-                .addComponent(pnlCboDapAn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
-                .addComponent(pnlTxtTuKhoa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(pnlCboDapAn, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
                 .addComponent(pnlTxtNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
@@ -572,9 +546,11 @@ public class NhapBoDe extends javax.swing.JFrame {
                 .addGap(8, 8, 8)
                 .addComponent(btnPhucHoi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
-                .addComponent(btnTim, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(8, 8, 8)
                 .addComponent(btnGhi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(pnlNoiDungLayout.createSequentialGroup()
+                .addComponent(txtTuKhoa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(8, 8, 8)
+                .addComponent(btnTim, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
                 .addComponent(scrTblBoDe, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
@@ -594,8 +570,7 @@ public class NhapBoDe extends javax.swing.JFrame {
                 .addGap(8, 8, 8)
                 .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(pnlTxtCauHoi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlCboDapAn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlTxtTuKhoa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlCboDapAn, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(8, 8, 8)
                 .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(pnlTxtNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -613,8 +588,11 @@ public class NhapBoDe extends javax.swing.JFrame {
                     .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnHieuChinh, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnPhucHoi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnGhi, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtTuKhoa, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnTim, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(8, 8, 8)
                 .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(scrTblBoDe, javax.swing.GroupLayout.PREFERRED_SIZE, 140, Short.MAX_VALUE))
@@ -680,20 +658,18 @@ public class NhapBoDe extends javax.swing.JFrame {
             capNhatCheDo();
             return;
         }
-        String maNhap = JOptionPane.showInputDialog(pnlNoiDung, "Mã môn học (để trống để tìm tất cả môn)");
-        if (maNhap == null) return;
-        String maMH = maNhap.strip();
         String tuKhoa = txtTuKhoa.getText().strip();
-        ArrayList<Object[]> ketQua = new ArrayList<>();
-        for (Object[] dong : danhSachCauHoi) {
-            if ((maMH.isEmpty() || maMH.equalsIgnoreCase(Objects.toString(dong[1], "")))
-                    && (khop(dong[0], tuKhoa) || khop(dong[3], tuKhoa))) {
-                ketQua.add(dong);
-            }
+        if (tuKhoa.isEmpty()) {
+            taiBoDe();
+            return;
         }
-        napBang(tblBoDe, ketQua);
-        dienCauHoi(null);
-        capNhatCheDo();
+        try {
+            napBang(tblBoDe, QuanLyDAO.timBoDe(nguoiDung, tuKhoa));
+            dienCauHoi(null);
+            capNhatCheDo();
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
     }//GEN-LAST:event_btnTimActionPerformed
 
     private void btnGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGhiActionPerformed
@@ -740,9 +716,6 @@ public class NhapBoDe extends javax.swing.JFrame {
     private javax.swing.JPanel pnlCboDapAn;
     private javax.swing.JLabel lblCboDapAn;
     private javax.swing.JComboBox cboDapAn;
-    private javax.swing.JPanel pnlTxtTuKhoa;
-    private javax.swing.JLabel lblTxtTuKhoa;
-    private javax.swing.JTextField txtTuKhoa;
     private javax.swing.JPanel pnlTxtNoiDung;
     private javax.swing.JLabel lblTxtNoiDung;
     private javax.swing.JScrollPane scrTxtNoiDung;
@@ -765,6 +738,7 @@ public class NhapBoDe extends javax.swing.JFrame {
     private javax.swing.JButton btnPhucHoi;
     private javax.swing.JButton btnTim;
     private javax.swing.JButton btnGhi;
+    private javax.swing.JTextField txtTuKhoa;
     private javax.swing.JScrollPane scrTblBoDe;
     private javax.swing.JTable tblBoDe;
     private javax.swing.JLabel lblTrinhDo;
