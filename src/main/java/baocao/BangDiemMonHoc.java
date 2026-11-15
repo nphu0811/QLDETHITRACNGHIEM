@@ -75,8 +75,9 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
         baoCao = duLieu;
         ArrayList<Object[]> danhSach = new ArrayList<>();
         for (Object[] dong : duLieu.diem()) {
+            String ngayThi = dong[4] == null ? "Chưa thi" : DateHelper.dinhDang((Date) dong[4]);
             danhSach.add(new Object[]{dong[0], dong[1], dong[2],
-                DateHelper.dinhDang((Date) dong[4]), dong[5], dong[6]});
+                ngayThi, duLieu.lan(),dong[5]});
         }
         DefaultTableModel model = (DefaultTableModel) tblBangDiem.getModel();
         model.setRowCount(0);
@@ -430,11 +431,30 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
     private void btnInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInActionPerformed
         if (baoCao == null || baoCao.diem().isEmpty() || tblBangDiem.getRowCount() == 0) return;
 
-        String ngayThi = null;
-        for (Object[] dong : baoCao.diem()) {
-            String ngay = DateHelper.dinhDang((Date) dong[4]);
-            if (ngayThi == null) ngayThi = ngay;
-            else if (!ngayThi.equals(ngay)) ngayThi = "Nhiều ngày";
+        String ngayThi = "Chưa có lịch thi";
+        int lanThi = Integer.parseInt(baoCao.lan());
+
+        try {
+            for (Object[] ca : QuanLyDAO.layCaThi(nguoiDung)) {
+                boolean dungLop = baoCao.maLop().equalsIgnoreCase(
+                        Objects.toString(ca[1], "").trim());
+
+                boolean dungMon = baoCao.maMon().equalsIgnoreCase(
+                        Objects.toString(ca[2], "").trim());
+
+                boolean dungLan = ((Number) ca[5]).intValue() == lanThi;
+
+                if (dungLop && dungMon && dungLan) {
+                    Date ngay = (Date) ca[4];
+                    ngayThi = ngay == null
+                            ? "Chưa có ngày thi"
+                            : DateHelper.dinhDang(ngay);
+                    break;
+                }
+            }
+        } catch (SQLException e) {
+            baoLoi(e);
+            return;
         }
         String tenNguoiLap = nguoiDung != null
                 ? (Objects.toString(nguoiDung.getHo(), "") + " " + Objects.toString(nguoiDung.getTen(), "")).strip()
@@ -470,8 +490,7 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
                     banGhi.put("TEN", dong[2]);
                     banGhi.put("NGAYSINH", dong[3]);
                     banGhi.put("NGAYTHI", dong[4]);
-                    banGhi.put("LAN", dong[5] instanceof Number n ? n.intValue() : null);
-                    banGhi.put("DIEM", dong[6] instanceof Number n ? n.doubleValue() : null);
+                    banGhi.put("DIEM", dong[5] instanceof Number n ? n.doubleValue() : null);
                     duLieu.add(banGhi);
                 }
                 banIn = JasperFillManager.fillReport(report, thamSo, new JRMapCollectionDataSource(duLieu));

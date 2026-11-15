@@ -53,7 +53,6 @@
     <field name="TEN" class="java.lang.String"/>
     <field name="NGAYSINH" class="java.sql.Date"/>
     <field name="NGAYTHI" class="java.sql.Date"/>
-    <field name="LAN" class="java.lang.Integer"/>
     <field name="DIEM" class="java.lang.Double"/>
 
     <title>
@@ -237,7 +236,7 @@
             </textField>
             <textField>
                 <reportElement style="CellCenter" stretchType="ContainerHeight" x="431" y="0" width="100" height="25"/>
-                <textFieldExpression><![CDATA[""]]></textFieldExpression>
+                <textFieldExpression><![CDATA[$F{NGAYTHI} == null ? "Chưa thi" : ""]]></textFieldExpression>
             </textField>
         </band>
     </detail>
@@ -292,7 +291,7 @@
             <textField>
                 <reportElement x="277" y="52" width="254" height="18" forecolor="#626B77"/>
                 <textElement textAlignment="Center"><font size="8.5" isItalic="true"/></textElement>
-                <textFieldExpression><![CDATA[java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).format(java.time.format.DateTimeFormatter.ofPattern("'Ngày' dd 'tháng' MM 'năm' yyyy"))]]></textFieldExpression>
+                <textFieldExpression><![CDATA[java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).format(java.time.format.DateTimeFormatter.ofPattern("'Hồ Chí Minh, Ngày' dd 'tháng' MM 'năm' yyyy"))]]></textFieldExpression>
             </textField>
             <staticText>
                 <reportElement style="Signature" x="8" y="78" width="246" height="18"/>
