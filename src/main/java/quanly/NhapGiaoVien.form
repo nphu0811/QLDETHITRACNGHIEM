@@ -38,7 +38,7 @@
         <Group type="102" attributes="0">
           <EmptySpace min="-2" pref="16" max="-2" attributes="0" />
           <Group type="103" groupAlignment="0" attributes="0">
-            <Component id="pnlNoiDung" min="-2" max="-2" attributes="0" />
+            <Component id="pnlNoiDung" max="32767" attributes="0" />
           </Group>
           <EmptySpace min="-2" pref="16" max="-2" attributes="0" />
         </Group>
@@ -521,7 +521,8 @@
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="0" />
                 </Property>
-                <Property name="rowHeight" type="int" value="28" />
+                <Property name="rowHeight" type="int" value="44" />
+                <Property name="showVerticalLines" type="boolean" value="false" />
                 <Property name="autoCreateRowSorter" type="boolean" value="true" />
                 <Property name="fillsViewportHeight" type="boolean" value="true" />
                 <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">

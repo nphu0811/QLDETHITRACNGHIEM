@@ -9,7 +9,7 @@ BEGIN TRY
 
     EXEC sys.sp_executesql N'
 CREATE OR ALTER PROCEDURE dbo.SP_DoiMatKhauQuanLy
-    @MatKhauMoi nvarchar(4000)
+    @Login nvarchar(4000), @MatKhauMoi nvarchar(4000)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -17,12 +17,14 @@ BEGIN
     IF @MatKhauMoi IS NULL OR DATALENGTH(@MatKhauMoi) NOT BETWEEN 2 AND 256
         THROW 51111, N''Mật khẩu không hợp lệ.'', 1;
 
-    IF SUSER_SID() IS NULL OR SUSER_SID() <> SUSER_SID(ORIGINAL_LOGIN())
+    IF @Login IS NULL OR SUSER_SID(@Login) IS NULL
+        OR SUSER_SID(@Login) <> SUSER_SID(ORIGINAL_LOGIN())
+        OR SUSER_SID() IS NULL OR SUSER_SID() <> SUSER_SID(ORIGINAL_LOGIN())
         THROW 51112, N''Hãy kết nối bằng tài khoản cần đổi mật khẩu.'', 1;
 
-    -- sp_password mặc định chọn login của kết nối hiện tại.
+    -- Chỉ định tường minh SQL login hiện tại.
     DECLARE @KetQua int;
-    EXEC @KetQua = sys.sp_password @new = @MatKhauMoi;
+    EXEC @KetQua = sys.sp_password @loginame = @Login, @new = @MatKhauMoi;
     IF @KetQua <> 0
         THROW 51117, N''Đổi mật khẩu thất bại.'', 1;
 END;';

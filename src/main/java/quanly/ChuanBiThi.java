@@ -1,5 +1,7 @@
 package quanly;
 
+import Helper.GiaoDienBang;
+
 import Helper.DateHelper;
 import com.github.lgooddatepicker.components.DatePickerSettings;
 import java.time.LocalDate;
@@ -35,6 +37,9 @@ public class ChuanBiThi extends javax.swing.JFrame {
 
     public ChuanBiThi(sessionGiaoVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblDangKyThi, scrTblDangKyThi,
+                new int[]{96, 128, 200, 92, 124, 88, 88, 152}, new int[]{0, 1, 3, 4, 5, 6, 7}, 2);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
@@ -593,7 +598,8 @@ public class ChuanBiThi extends javax.swing.JFrame {
         btnGhi.addActionListener(this::btnGhiActionPerformed);
 
         tblDangKyThi.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        tblDangKyThi.setRowHeight(28);
+        tblDangKyThi.setRowHeight(44);
+        tblDangKyThi.setShowVerticalLines(false);
         tblDangKyThi.setAutoCreateRowSorter(true);
         tblDangKyThi.setFillsViewportHeight(true);
         tblDangKyThi.setModel(new javax.swing.table.DefaultTableModel(
@@ -712,7 +718,7 @@ public class ChuanBiThi extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
 

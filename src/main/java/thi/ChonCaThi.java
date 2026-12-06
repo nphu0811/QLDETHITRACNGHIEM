@@ -1,5 +1,7 @@
 package thi;
 
+import Helper.GiaoDienBang;
+
 import Helper.DateHelper;
 import com.github.lgooddatepicker.components.DatePickerSettings;
 import connectionSQLServer.ThiDAO;
@@ -31,6 +33,7 @@ public class ChonCaThi extends javax.swing.JFrame {
     private static final ZoneId MUI_GIO_VIET_NAM = ZoneId.of("Asia/Ho_Chi_Minh");
     private final sessionSinhVien nguoiDung;
     private boolean dangNapMonHoc = true;
+    private boolean dangDongBoCaThi;
     private int lanTaiCaThi;
     private CaThi cathi;
 
@@ -54,7 +57,7 @@ public class ChonCaThi extends javax.swing.JFrame {
     }
 
     public void loadCaThiTable() {
-        if (nguoiDung == null) {
+        if (nguoiDung == null || dangDongBoCaThi) {
             return;
         }
 
@@ -98,7 +101,7 @@ public class ChonCaThi extends javax.swing.JFrame {
                 DefaultTableModel model = (DefaultTableModel) tblCaThi.getModel();
                 tblCaThi.clearSelection();
                 model.setRowCount(0);
-                btnBatDauThi.setEnabled(true);
+                btnBatDauThi.setEnabled(false);
                 try {
                     for (Object[] dong : get()) {
                         model.addRow(dong);
@@ -146,6 +149,7 @@ public class ChonCaThi extends javax.swing.JFrame {
                     Thread.currentThread().interrupt();
                 } finally {
                     dangNapMonHoc = false;
+                    dongBoDongDangChon();
                 }
             }
         }.execute();
@@ -157,13 +161,16 @@ public class ChonCaThi extends javax.swing.JFrame {
 
     public ChonCaThi(sessionSinhVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblCaThi, scrTblCaThi,
+                new int[]{240, 128, 88, 92, 88, 116}, new int[]{1, 2, 3, 4, 5}, 0);
         this.nguoiDung = nguoiDung;
         DatePickerSettings caiDatNgayThi = new DatePickerSettings(Locale.forLanguageTag("vi-VN"));
         caiDatNgayThi.setVisibleDateTextField(false);
         caiDatNgayThi.setTranslationClear("Xóa ngày");
         caiDatNgayThi.setTranslationToday("Hôm nay");
         lichNgayThi.setSettings(caiDatNgayThi);
-        caiDatNgayThi.setVetoPolicy(ChonCaThi::ngayThiHopLe);
+        caiDatNgayThi.setVetoPolicy(ngay -> dangDongBoCaThi || ngayThiHopLe(ngay));
         lichNgayThi.getComponentToggleCalendarButton().setText("Lịch");
         lichNgayThi.getComponentToggleCalendarButton().setToolTipText("Chọn ngày thi từ hôm nay trở đi");
         lichNgayThi.addDateChangeListener(e -> {
@@ -172,6 +179,9 @@ public class ChonCaThi extends javax.swing.JFrame {
             loadCaThiTable();
         });
         txtNgayThi.setDisabledTextColor(txtNgayThi.getForeground());
+        tblCaThi.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) dongBoDongDangChon();
+        });
         hienThiGoiY(cboMonHoc, "Chọn môn thi");
         hienThiGoiY(cboLanThi, "Chọn lần thi");
         if (nguoiDung != null) {
@@ -227,19 +237,19 @@ public class ChonCaThi extends javax.swing.JFrame {
         pnlNoiDung.setBackground(new java.awt.Color(255, 255, 255));
         pnlNoiDung.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
+        lblTieuDe.setText("CHỌN CA THI");
         lblTieuDe.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblTieuDe.setForeground(new java.awt.Color(205, 32, 45));
-        lblTieuDe.setText("CHỌN CA THI");
 
+        lblMoTa.setText("Thông tin sinh viên và ca thi đã được chuẩn bị");
         lblMoTa.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblMoTa.setForeground(new java.awt.Color(107, 114, 128));
-        lblMoTa.setText("Thông tin sinh viên và ca thi đã được chuẩn bị");
 
         pnlTxtMaSV.setBackground(new java.awt.Color(255, 255, 255));
 
+        lblTxtMaSV.setText("Mã sinh viên");
         lblTxtMaSV.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtMaSV.setForeground(new java.awt.Color(36, 43, 54));
-        lblTxtMaSV.setText("Mã sinh viên");
 
         txtMaSV.setEditable(false);
         txtMaSV.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -262,9 +272,9 @@ public class ChonCaThi extends javax.swing.JFrame {
 
         pnlTxtHoTen.setBackground(new java.awt.Color(255, 255, 255));
 
+        lblTxtHoTen.setText("Họ tên");
         lblTxtHoTen.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtHoTen.setForeground(new java.awt.Color(36, 43, 54));
-        lblTxtHoTen.setText("Họ tên");
 
         txtHoTen.setEditable(false);
         txtHoTen.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -287,9 +297,9 @@ public class ChonCaThi extends javax.swing.JFrame {
 
         pnlTxtMaLop.setBackground(new java.awt.Color(255, 255, 255));
 
+        lblTxtMaLop.setText("Mã lớp");
         lblTxtMaLop.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtMaLop.setForeground(new java.awt.Color(36, 43, 54));
-        lblTxtMaLop.setText("Mã lớp");
 
         txtMaLop.setEditable(false);
         txtMaLop.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -312,9 +322,9 @@ public class ChonCaThi extends javax.swing.JFrame {
 
         pnlTxtTenLop.setBackground(new java.awt.Color(255, 255, 255));
 
+        lblTxtTenLop.setText("Tên lớp");
         lblTxtTenLop.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtTenLop.setForeground(new java.awt.Color(36, 43, 54));
-        lblTxtTenLop.setText("Tên lớp");
 
         txtTenLop.setEditable(false);
         txtTenLop.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -337,13 +347,12 @@ public class ChonCaThi extends javax.swing.JFrame {
 
         pnlCboMonHoc.setBackground(new java.awt.Color(255, 255, 255));
 
+        lblCboMonHoc.setText("Môn thi");
         lblCboMonHoc.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblCboMonHoc.setForeground(new java.awt.Color(36, 43, 54));
-        lblCboMonHoc.setText("Môn thi");
 
         cboMonHoc.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         cboMonHoc.setForeground(new java.awt.Color(36, 43, 54));
-        cboMonHoc.setBackground(new java.awt.Color(255, 255, 255));
         cboMonHoc.addActionListener(this::cboMonHocActionPerformed);
 
         javax.swing.GroupLayout pnlCboMonHocLayout = new javax.swing.GroupLayout(pnlCboMonHoc);
@@ -365,15 +374,15 @@ public class ChonCaThi extends javax.swing.JFrame {
 
         pnlTxtNgayThi.setBackground(new java.awt.Color(255, 255, 255));
 
+        lblTxtNgayThi.setText("Ngày thi");
         lblTxtNgayThi.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtNgayThi.setForeground(new java.awt.Color(36, 43, 54));
-        lblTxtNgayThi.setText("Ngày thi");
 
         txtNgayThi.setEditable(false);
         txtNgayThi.setEnabled(false);
+        txtNgayThi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtNgayThi.setForeground(new java.awt.Color(36, 43, 54));
         txtNgayThi.setToolTipText("dd/MM/yyyy");
-        txtNgayThi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
 
         lichNgayThi.setOpaque(false);
 
@@ -383,7 +392,7 @@ public class ChonCaThi extends javax.swing.JFrame {
             pnlTxtNgayThiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTxtNgayThi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(pnlTxtNgayThiLayout.createSequentialGroup()
-                .addComponent(txtNgayThi, javax.swing.GroupLayout.DEFAULT_SIZE, 100, Short.MAX_VALUE)
+                .addComponent(txtNgayThi, javax.swing.GroupLayout.DEFAULT_SIZE, 279, Short.MAX_VALUE)
                 .addGap(6, 6, 6)
                 .addComponent(lichNgayThi, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
@@ -399,15 +408,14 @@ public class ChonCaThi extends javax.swing.JFrame {
 
         pnlCboLanThi.setBackground(new java.awt.Color(255, 255, 255));
 
+        lblCboLanThi.setText("Lần thi");
         lblCboLanThi.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblCboLanThi.setForeground(new java.awt.Color(36, 43, 54));
-        lblCboLanThi.setText("Lần thi");
 
-        cboLanThi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        cboLanThi.setForeground(new java.awt.Color(36, 43, 54));
-        cboLanThi.setBackground(new java.awt.Color(255, 255, 255));
         cboLanThi.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "1", "2" }));
         cboLanThi.setSelectedIndex(-1);
+        cboLanThi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboLanThi.setForeground(new java.awt.Color(36, 43, 54));
         cboLanThi.addActionListener(this::cboLanThiActionPerformed);
 
         javax.swing.GroupLayout pnlCboLanThiLayout = new javax.swing.GroupLayout(pnlCboLanThi);
@@ -415,7 +423,7 @@ public class ChonCaThi extends javax.swing.JFrame {
         pnlCboLanThiLayout.setHorizontalGroup(
             pnlCboLanThiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblCboLanThi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(cboLanThi, 0, 115, Short.MAX_VALUE)
+            .addComponent(cboLanThi, 0, 295, Short.MAX_VALUE)
         );
         pnlCboLanThiLayout.setVerticalGroup(
             pnlCboLanThiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -426,7 +434,6 @@ public class ChonCaThi extends javax.swing.JFrame {
         );
 
         tblCaThi.setAutoCreateRowSorter(true);
-        tblCaThi.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         tblCaThi.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -444,22 +451,28 @@ public class ChonCaThi extends javax.swing.JFrame {
             }
         });
         tblCaThi.setFillsViewportHeight(true);
-        tblCaThi.setRowHeight(28);
+        tblCaThi.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        tblCaThi.setRowHeight(44);
+        tblCaThi.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblCaThiMouseClicked(evt);
+            }
+        });
         scrTblCaThi.setViewportView(tblCaThi);
 
+        btnBatDauThi.setText("Bắt đầu thi");
         btnBatDauThi.setBackground(new java.awt.Color(205, 32, 45));
+        btnBatDauThi.setFocusPainted(false);
         btnBatDauThi.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnBatDauThi.setForeground(new java.awt.Color(255, 255, 255));
-        btnBatDauThi.setText("Bắt đầu thi");
-        btnBatDauThi.setFocusPainted(false);
         btnBatDauThi.setOpaque(true);
         btnBatDauThi.addActionListener(this::btnBatDauThiActionPerformed);
 
+        btnTroVe.setText("Trở về");
         btnTroVe.setBackground(new java.awt.Color(245, 246, 248));
+        btnTroVe.setFocusPainted(false);
         btnTroVe.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnTroVe.setForeground(new java.awt.Color(36, 43, 54));
-        btnTroVe.setText("Trở về");
-        btnTroVe.setFocusPainted(false);
         btnTroVe.setOpaque(true);
         btnTroVe.addActionListener(this::btnTroVeActionPerformed);
 
@@ -529,7 +542,7 @@ public class ChonCaThi extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
 
@@ -576,6 +589,35 @@ public class ChonCaThi extends javax.swing.JFrame {
         new TrangChuSV(nguoiDung).setVisible(true);
         dispose();
     }//GEN-LAST:event_btnTroVeActionPerformed
+
+    private void tblCaThiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCaThiMouseClicked
+        dongBoDongDangChon();
+    }//GEN-LAST:event_tblCaThiMouseClicked
+
+    private void dongBoDongDangChon() {
+        if (dangDongBoCaThi) return;
+        int dong = tblCaThi.getSelectedRow();
+        btnBatDauThi.setEnabled(nguoiDung != null && !dangNapMonHoc && dong >= 0);
+        if (dong < 0) return;
+        dong = tblCaThi.convertRowIndexToModel(dong);
+        DefaultTableModel model = (DefaultTableModel) tblCaThi.getModel();
+        MonHoc mon = (MonHoc) model.getValueAt(dong, 0);
+        dangDongBoCaThi = true;
+        try {
+            for (int i = 0; i < cboMonHoc.getItemCount(); i++) {
+                if (cboMonHoc.getItemAt(i) instanceof MonHoc muc
+                        && muc.getMaMH().trim().equalsIgnoreCase(mon.getMaMH().trim())) {
+                    cboMonHoc.setSelectedIndex(i);
+                    break;
+                }
+            }
+            lichNgayThi.setDate(DateHelper.docNgay(model.getValueAt(dong, 1).toString()).toLocalDate());
+            txtNgayThi.setText(model.getValueAt(dong, 1).toString());
+            cboLanThi.setSelectedItem(model.getValueAt(dong, 2).toString());
+        } finally {
+            dangDongBoCaThi = false;
+        }
+    }
 
     public static void main(String[] args) {
         try {

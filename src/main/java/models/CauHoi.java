@@ -9,6 +9,7 @@ package models;
  * @author admin
  */
 public class CauHoi {
+    private int thuTu;
     private String maCauHoi;
     private String noiDung;
     private String noiDungA;
@@ -20,6 +21,10 @@ public class CauHoi {
 
     public CauHoi() {
     }
+
+    public int getThuTu() { return thuTu; }
+
+    public void setThuTu(int thuTu) { this.thuTu = thuTu; }
 
     public String getMaCauHoi() {
         return maCauHoi;

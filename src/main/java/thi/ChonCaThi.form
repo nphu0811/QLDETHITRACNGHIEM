@@ -38,7 +38,7 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" attributes="0">
               <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-              <Component id="pnlNoiDung" min="-2" max="-2" attributes="0"/>
+              <Component id="pnlNoiDung" max="32767" attributes="0"/>
               <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
           </Group>
       </Group>
@@ -123,24 +123,24 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblTieuDe">
           <Properties>
+            <Property name="text" type="java.lang.String" value="CH&#x1ecc;N CA THI"/>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="24" style="1"/>
             </Property>
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="2d" green="20" red="cd" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="CH&#x1ecc;N CA THI"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblMoTa">
           <Properties>
+            <Property name="text" type="java.lang.String" value="Th&#xf4;ng tin sinh vi&#xea;n v&#xe0; ca thi &#x111;&#xe3; &#x111;&#x1b0;&#x1ee3;c chu&#x1ea9;n b&#x1ecb;"/>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="13" style="0"/>
             </Property>
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="80" green="72" red="6b" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Th&#xf4;ng tin sinh vi&#xea;n v&#xe0; ca thi &#x111;&#xe3; &#x111;&#x1b0;&#x1ee3;c chu&#x1ea9;n b&#x1ecb;"/>
           </Properties>
         </Component>
         <Container class="javax.swing.JPanel" name="pnlTxtMaSV">
@@ -170,13 +170,13 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblTxtMaSV">
               <Properties>
+                <Property name="text" type="java.lang.String" value="M&#xe3; sinh vi&#xea;n"/>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="M&#xe3; sinh vi&#xea;n"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txtMaSV">
@@ -219,13 +219,13 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblTxtHoTen">
               <Properties>
+                <Property name="text" type="java.lang.String" value="H&#x1ecd; t&#xea;n"/>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="H&#x1ecd; t&#xea;n"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txtHoTen">
@@ -268,13 +268,13 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblTxtMaLop">
               <Properties>
+                <Property name="text" type="java.lang.String" value="M&#xe3; l&#x1edb;p"/>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="M&#xe3; l&#x1edb;p"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txtMaLop">
@@ -317,13 +317,13 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblTxtTenLop">
               <Properties>
+                <Property name="text" type="java.lang.String" value="T&#xea;n l&#x1edb;p"/>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="T&#xea;n l&#x1edb;p"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txtTenLop">
@@ -369,28 +369,25 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblCboMonHoc">
               <Properties>
+                <Property name="text" type="java.lang.String" value="M&#xf4;n thi"/>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="M&#xf4;n thi"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JComboBox" name="cboMonHoc">
               <Properties>
+                <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
+                  <StringArray count="0"/>
+                </Property>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="14" style="0"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
-                </Property>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
-                </Property>
-                <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                  <StringArray count="0"/>
                 </Property>
               </Properties>
               <Events>
@@ -411,7 +408,7 @@
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="lblTxtNgayThi" max="32767" attributes="0"/>
                   <Group type="102" attributes="0">
-                      <Component id="txtNgayThi" pref="100" max="32767" attributes="0"/>
+                      <Component id="txtNgayThi" pref="279" max="32767" attributes="0"/>
                       <EmptySpace min="-2" pref="6" max="-2" attributes="0"/>
                       <Component id="lichNgayThi" min="-2" pref="60" max="-2" attributes="0"/>
                   </Group>
@@ -433,26 +430,26 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblTxtNgayThi">
               <Properties>
+                <Property name="text" type="java.lang.String" value="Ng&#xe0;y thi"/>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Ng&#xe0;y thi"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JFormattedTextField" name="txtNgayThi">
               <Properties>
                 <Property name="editable" type="boolean" value="false"/>
                 <Property name="enabled" type="boolean" value="false"/>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="14" style="0"/>
+                </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
                 <Property name="toolTipText" type="java.lang.String" value="dd/MM/yyyy"/>
-                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Segoe UI" size="14" style="0"/>
-                </Property>
               </Properties>
             </Component>
             <Component class="com.github.lgooddatepicker.components.DatePicker" name="lichNgayThi">
@@ -473,7 +470,7 @@
             <DimensionLayout dim="0">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="lblCboLanThi" max="32767" attributes="0"/>
-                  <Component id="cboLanThi" pref="115" max="32767" attributes="0"/>
+                  <Component id="cboLanThi" pref="295" max="32767" attributes="0"/>
               </Group>
             </DimensionLayout>
             <DimensionLayout dim="1">
@@ -489,26 +486,17 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblCboLanThi">
               <Properties>
+                <Property name="text" type="java.lang.String" value="L&#x1ea7;n thi"/>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="1"/>
                 </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="36" green="2b" red="24" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="L&#x1ea7;n thi"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JComboBox" name="cboLanThi">
               <Properties>
-                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Segoe UI" size="14" style="0"/>
-                </Property>
-                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="36" green="2b" red="24" type="rgb"/>
-                </Property>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
-                </Property>
                 <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
                   <StringArray count="2">
                     <StringItem index="0" value="1"/>
@@ -516,6 +504,12 @@
                   </StringArray>
                 </Property>
                 <Property name="selectedIndex" type="int" value="-1"/>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="14" style="0"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="36" green="2b" red="24" type="rgb"/>
+                </Property>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cboLanThiActionPerformed"/>
@@ -530,9 +524,6 @@
             <Component class="javax.swing.JTable" name="tblCaThi">
               <Properties>
                 <Property name="autoCreateRowSorter" type="boolean" value="true"/>
-                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Segoe UI" size="13" style="0"/>
-                </Property>
                 <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
                   <Table columnCount="6" rowCount="0">
                     <Column editable="false" title="M&#xf4;n thi" type="java.lang.Object"/>
@@ -544,24 +535,30 @@
                   </Table>
                 </Property>
                 <Property name="fillsViewportHeight" type="boolean" value="true"/>
-                <Property name="rowHeight" type="int" value="28"/>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0"/>
+                </Property>
+                <Property name="rowHeight" type="int" value="44"/>
               </Properties>
+              <Events>
+                <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="tblCaThiMouseClicked"/>
+              </Events>
             </Component>
           </SubComponents>
         </Container>
         <Component class="javax.swing.JButton" name="btnBatDauThi">
           <Properties>
+            <Property name="text" type="java.lang.String" value="B&#x1eaf;t &#x111;&#x1ea7;u thi"/>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="2d" green="20" red="cd" type="rgb"/>
             </Property>
+            <Property name="focusPainted" type="boolean" value="false"/>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="14" style="1"/>
             </Property>
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="ff" green="ff" red="ff" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="B&#x1eaf;t &#x111;&#x1ea7;u thi"/>
-            <Property name="focusPainted" type="boolean" value="false"/>
             <Property name="opaque" type="boolean" value="true"/>
           </Properties>
           <Events>
@@ -570,17 +567,17 @@
         </Component>
         <Component class="javax.swing.JButton" name="btnTroVe">
           <Properties>
+            <Property name="text" type="java.lang.String" value="Tr&#x1edf; v&#x1ec1;"/>
             <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="f8" green="f6" red="f5" type="rgb"/>
             </Property>
+            <Property name="focusPainted" type="boolean" value="false"/>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="14" style="0"/>
             </Property>
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="36" green="2b" red="24" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Tr&#x1edf; v&#x1ec1;"/>
-            <Property name="focusPainted" type="boolean" value="false"/>
             <Property name="opaque" type="boolean" value="true"/>
           </Properties>
           <Events>

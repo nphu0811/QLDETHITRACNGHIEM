@@ -1,5 +1,7 @@
 package baocao;
 
+import Helper.GiaoDienBang;
+
 import Helper.DateHelper;
 import java.io.InputStream;
 import java.sql.Connection;
@@ -39,6 +41,9 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
 
     public BangDiemMonHoc(sessionGiaoVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblBangDiem, scrTblBangDiem,
+                new int[]{128, 180, 110, 132, 88, 88}, new int[]{0, 3, 4, 5}, 1, 2);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
@@ -244,7 +249,8 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
         scrTblBangDiem = new javax.swing.JScrollPane();
         tblBangDiem = new javax.swing.JTable();
         tblBangDiem.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        tblBangDiem.setRowHeight(28);
+        tblBangDiem.setRowHeight(44);
+        tblBangDiem.setShowVerticalLines(false);
         tblBangDiem.setAutoCreateRowSorter(true);
         tblBangDiem.setFillsViewportHeight(true);
         tblBangDiem.setModel(new javax.swing.table.DefaultTableModel(new Object[][] {}, new String[] {"Mã sinh viên", "Họ", "Tên", "Ngày thi", "Lần thi", "Điểm"}) {
@@ -386,7 +392,7 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(16, 16, 16)));
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("PTIT | BẢNG ĐIỂM MÔN HỌC");

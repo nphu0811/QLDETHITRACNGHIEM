@@ -1,5 +1,7 @@
 package thi;
 
+import Helper.GiaoDienBang;
+
 import connectionSQLServer.ThiDAO;
 import java.sql.SQLException;
 import java.util.concurrent.ExecutorService;
@@ -27,7 +29,15 @@ public class LamBaiThi extends javax.swing.JFrame {
     private boolean dangNop;
     private boolean daKetThuc;
     private Timer timer;
-    private long ketThucBaiThi;
+    private Timer nhipLuuThoiGian;
+    private boolean dangDongBo;
+    private boolean matKetNoi;
+    private boolean dangTroVe;
+    private boolean daTamDung;
+    private long lanDongBoCuoi;
+    private long daThiLucMoMillis;
+    private long mocBatDauLamBai;
+    private boolean dongHoDangChay;
     // Một hàng đợi: các lần lưu phải hoàn thành trước khi nộp bài.
     private final ExecutorService hangDoiSQL = Executors.newSingleThreadExecutor();
 
@@ -37,6 +47,9 @@ public class LamBaiThi extends javax.swing.JFrame {
 
     public LamBaiThi(sessionSinhVien nguoiDung, CaThi cathi) {
         initComponents();
+
+        GiaoDienBang.apDung(tblCauThi, scrTblCauThi,
+                new int[]{64, 112}, new int[]{0, 1});
         this.nguoiDung = nguoiDung;
         this.cathi = cathi;
         if (nguoiDung != null) {
@@ -74,6 +87,7 @@ public class LamBaiThi extends javax.swing.JFrame {
     }
 
     private void moBaiThi() {
+        choPhepLamBai(false);
         lblMoTa.setText("Đang tải bài thi...");
         hangDoiSQL.execute(() -> {
             try {
@@ -98,6 +112,10 @@ public class LamBaiThi extends javax.swing.JFrame {
             moKetQua(baiThi);
             return;
         }
+        matKetNoi = false;
+        dangTroVe = false;
+        daTamDung = false;
+        btnNopBai.setText("Nộp bài");
         txtMonThi.setText(cathi.getTenMH());
         txtLanThi.setText(String.valueOf(cathi.getLan()));
         txtTrinhDo.setText(cathi.getTrinhDo());
@@ -109,8 +127,8 @@ public class LamBaiThi extends javax.swing.JFrame {
         capNhatSoCauDaLam();
         choPhepLamBai(true);
         hienThiCauHoi(baiThi.viTriCau);
-        lblMoTa.setText("Tiến độ được lưu sau mỗi lựa chọn.");
-        batDauDongHo(baiThi.conLaiMillis, baiThi.mocDocThoiGian);
+        lblMoTa.setText("");
+        batDauDongHo(baiThi.daThiMillis);
     }
 
     private void hienThiCauHoi(int viTri) {
@@ -127,7 +145,7 @@ public class LamBaiThi extends javax.swing.JFrame {
         hienThiLuaChon(cau.getCauTraLoi());
         int dong = tblCauThi.convertRowIndexToView(viTri);
         tblCauThi.setRowSelectionInterval(dong, dong);
-        choPhepLamBai(!dangLuu && !daKetThuc);
+        choPhepLamBai(!dangLuu && !daKetThuc && !matKetNoi && !dangTroVe);
     }
 
     private void hienThiLuaChon(String daChon) {
@@ -147,13 +165,14 @@ public class LamBaiThi extends javax.swing.JFrame {
     }
 
     private void chuyenCau(int viTri) {
-        if (dangLuu || daKetThuc || baiThi == null || viTri == viTriCauHoi
+        if (dangLuu || daKetThuc || matKetNoi || dangTroVe || baiThi == null || viTri == viTriCauHoi
                 || viTri < 0 || viTri >= baiThi.cauHoi.size()) return;
         hienThiCauHoi(viTri);
         luuTienDo(null);
     }
 
     private void moCauDangChon() {
+        if (matKetNoi || dangTroVe || daKetThuc) return;
         int dong = tblCauThi.getSelectedRow();
         if (dangLuu) {
             // Bảng giữ màu bình thường; chưa đổi dòng khi vị trí cũ đang được lưu.
@@ -165,7 +184,7 @@ public class LamBaiThi extends javax.swing.JFrame {
     }
 
     private void luuTienDo(String luaChon) {
-        if (daKetThuc || baiThi == null) return;
+        if (daKetThuc || matKetNoi || dangTroVe || baiThi == null) return;
         if (dangLuu) {
             // RadioButton đổi lựa chọn trước khi gọi handler, nên giữ lựa chọn đang lưu.
             hienThiLuaChon(luaChonDangLuu);
@@ -175,13 +194,15 @@ public class LamBaiThi extends javax.swing.JFrame {
         if (luaChon == null) luaChonDangLuu = baiThi.cauHoi.get(viTriCauHoi).getCauTraLoi();
         else luaChonDangLuu = luaChon;
         hienThiLuaChon(luaChonDangLuu);
-        lblMoTa.setText("Đang lưu tiến độ...");
         int viTri = viTriCauHoi;
         hangDoiSQL.execute(() -> {
+            long daThi = thoiGianDaThi();
             try {
-                ThiDAO.luu(nguoiDung, cathi, viTri, luaChon);
+                ThiDAO.luu(nguoiDung, cathi, viTri, luaChon, daThi);
                 SwingUtilities.invokeLater(() -> {
                     if (!isDisplayable()) return;
+                    baiThi.daThiMillis = Math.max(baiThi.daThiMillis, daThi);
+                    lanDongBoCuoi = System.nanoTime();
                     baiThi.viTriCau = viTri;
                     if (luaChon != null) {
                         baiThi.cauHoi.get(viTri).setCauTraLoi(luaChon);
@@ -189,8 +210,8 @@ public class LamBaiThi extends javax.swing.JFrame {
                     }
                     dangLuu = false;
                     capNhatSoCauDaLam();
-                    if (!daKetThuc) {
-                        lblMoTa.setText("Đã lưu tiến độ.");
+                    if (!daKetThuc && !matKetNoi && !dangTroVe) {
+                        lblMoTa.setText("");
                     }
                 });
             } catch (SQLException e) {
@@ -201,38 +222,105 @@ public class LamBaiThi extends javax.swing.JFrame {
                         ketThucBaiThi();
                     } else if (!daKetThuc) {
                         hienThiCauHoi(baiThi.viTriCau);
-                        lblMoTa.setText("Chưa lưu được. Vui lòng chọn lại.");
-                        JOptionPane.showMessageDialog(this, "Không lưu được tiến độ: " + e.getMessage());
+                        tamDungDoLoi(e);
                     }
                 });
             }
         });
     }
 
-    private void batDauDongHo(long conLaiMillis, long mocDocThoiGian) {
-        // nanoTime đo khoảng thời gian, không phụ thuộc việc đổi giờ máy Java.
-        ketThucBaiThi = mocDocThoiGian + conLaiMillis * 1_000_000L;
+    private synchronized long thoiGianDaThi() {
+        long them = dongHoDangChay ? Math.max(0, (System.nanoTime() - mocBatDauLamBai) / 1_000_000L) : 0;
+        return Math.min((long) cathi.getThoiGianThi() * 60000, daThiLucMoMillis + them);
+    }
+
+    private synchronized void dungDongHo() {
+        daThiLucMoMillis = thoiGianDaThi();
+        dongHoDangChay = false;
+        if (timer != null) timer.stop();
+        if (nhipLuuThoiGian != null) nhipLuuThoiGian.stop();
+    }
+
+    private synchronized void khoiPhucMocDaLuu() {
+        daThiLucMoMillis = baiThi.daThiMillis;
+        dongHoDangChay = false;
+    }
+
+    private synchronized void batDauDongHo(long daThiMillis) {
+        daThiLucMoMillis = daThiMillis;
+        mocBatDauLamBai = System.nanoTime();
+        dongHoDangChay = true;
+        lanDongBoCuoi = System.nanoTime();
         if (timer != null) timer.stop();
         timer = new Timer(1000, e -> {
-            long millis = Math.max(0, (ketThucBaiThi - System.nanoTime()) / 1_000_000L);
+            if (!isDisplayable() || matKetNoi || dangTroVe || daKetThuc) return;
+            long millis = Math.max(0, (long) cathi.getThoiGianThi() * 60000 - thoiGianDaThi());
             long giay = (millis + 999) / 1000;
             lblThoiGianConLai.setText(String.format("Thời gian còn lại: %02d:%02d", giay / 60, giay % 60));
+            // Không nhận đáp án mới khi chưa lưu được tiến độ trong thời gian dài.
+            if (System.nanoTime() - lanDongBoCuoi > 6_000_000_000L) {
+                choPhepLamBai(false);
+                lblMoTa.setText("Đang chờ kết nối để xác nhận thời gian...");
+            }
             if (giay == 0) ketThucBaiThi();
         });
         timer.setInitialDelay(0);
         timer.start();
+        if (nhipLuuThoiGian != null) nhipLuuThoiGian.stop();
+        nhipLuuThoiGian = new Timer(2000, e -> dongBoThoiGian());
+        nhipLuuThoiGian.start();
+    }
+
+    private void dongBoThoiGian() {
+        if (dangDongBo || dangLuu || dangTroVe || matKetNoi || daKetThuc || baiThi == null) return;
+        dangDongBo = true;
+        hangDoiSQL.execute(() -> {
+            long daThi = thoiGianDaThi();
+            try {
+                long conLai = ThiDAO.dongBoThoiGian(nguoiDung, cathi, daThi);
+                SwingUtilities.invokeLater(() -> {
+                    dangDongBo = false;
+                    baiThi.daThiMillis = Math.max(baiThi.daThiMillis, daThi);
+                    if (!isDisplayable() || daKetThuc || matKetNoi || dangTroVe) return;
+                    lanDongBoCuoi = System.nanoTime();
+                    if (conLai == 0) ketThucBaiThi();
+                    else {
+                        choPhepLamBai(true);
+                        if (!dangLuu) lblMoTa.setText("");
+                    }
+                });
+            } catch (SQLException e) {
+                SwingUtilities.invokeLater(() -> {
+                    dangDongBo = false;
+                    if (isDisplayable() && !daKetThuc && !dangTroVe) tamDungDoLoi(e);
+                });
+            }
+        });
+    }
+
+    private void tamDungDoLoi(SQLException e) {
+        if (matKetNoi) return;
+        matKetNoi = true;
+        dungDongHo();
+        khoiPhucMocDaLuu();
+        choPhepLamBai(false);
+        btnNopBai.setText("Mở lại bài");
+        btnNopBai.setEnabled(true);
+        btnTroVe.setEnabled(true);
+        lblMoTa.setText("Đã tạm dừng. Bấm Mở lại bài khi có kết nối để tiếp tục thời gian còn lại.");
+        JOptionPane.showMessageDialog(this, e.getMessage());
     }
 
     private void ketThucBaiThi() {
         if (dangNop || baiThi == null) return;
         daKetThuc = true;
         dangNop = true;
-        if (timer != null) timer.stop();
+        dungDongHo();
         choPhepLamBai(false);
         lblMoTa.setText("Đang nộp bài...");
         hangDoiSQL.execute(() -> {
             try {
-                BaiThi ketQua = ThiDAO.nop(nguoiDung, cathi);
+                BaiThi ketQua = ThiDAO.nop(nguoiDung, cathi, thoiGianDaThi());
                 SwingUtilities.invokeLater(() -> { if (isDisplayable()) moKetQua(ketQua); });
             } catch (SQLException e) {
                 SwingUtilities.invokeLater(() -> {
@@ -253,7 +341,18 @@ public class LamBaiThi extends javax.swing.JFrame {
 
     @Override
     public void dispose() {
-        if (timer != null) timer.stop();
+        if (baiThi != null && !baiThi.daNop) dungDongHo();
+        else {
+            if (timer != null) timer.stop();
+            if (nhipLuuThoiGian != null) nhipLuuThoiGian.stop();
+        }
+        if (!daKetThuc && !daTamDung && baiThi != null && !baiThi.daNop && !hangDoiSQL.isShutdown()) {
+            long daThi = thoiGianDaThi();
+            hangDoiSQL.execute(() -> {
+                try { ThiDAO.tamDung(nguoiDung, cathi, daThi); }
+                catch (SQLException ignored) { /* Nhịp đã ghi trước đó vẫn nằm trong DB. */ }
+            });
+        }
         hangDoiSQL.shutdown();
         super.dispose();
     }
@@ -626,7 +725,8 @@ public class LamBaiThi extends javax.swing.JFrame {
             }
         });
         tblCauThi.setFillsViewportHeight(true);
-        tblCauThi.setRowHeight(28);
+        tblCauThi.setRowHeight(44);
+        tblCauThi.setShowVerticalLines(false);
         scrTblCauThi.setViewportView(tblCauThi);
 
         lblDaTraLoi.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
@@ -639,7 +739,7 @@ public class LamBaiThi extends javax.swing.JFrame {
             pnlDanhSachCauLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblDaTraLoi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(pnlDanhSachCauLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                .addComponent(scrTblCauThi, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addComponent(scrTblCauThi, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
                 .addComponent(lblDanhSachCau, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         pnlDanhSachCauLayout.setVerticalGroup(
@@ -737,7 +837,7 @@ public class LamBaiThi extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
 
@@ -757,13 +857,35 @@ public class LamBaiThi extends javax.swing.JFrame {
     }//GEN-LAST:event_btnXoaLuaChonActionPerformed
 
     private void btnNopBaiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNopBaiActionPerformed
-        ketThucBaiThi();
+        if (matKetNoi && !daKetThuc) moBaiThi();
+        else ketThucBaiThi();
     }//GEN-LAST:event_btnNopBaiActionPerformed
 
     private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
-        if (dangLuu || dangNop) return;
-        new TrangChuSV(nguoiDung).setVisible(true);
-        dispose();
+        if (dangLuu || dangNop || dangTroVe || baiThi == null) return;
+        dangTroVe = true;
+        choPhepLamBai(false);
+        dungDongHo();
+        hangDoiSQL.execute(() -> {
+            try {
+                ThiDAO.tamDung(nguoiDung, cathi, thoiGianDaThi());
+                SwingUtilities.invokeLater(() -> {
+                    if (!isDisplayable()) return;
+                    daTamDung = true;
+                    new TrangChuSV(nguoiDung).setVisible(true);
+                    dispose();
+                });
+            } catch (SQLException e) {
+                SwingUtilities.invokeLater(() -> {
+                    if (!isDisplayable()) return;
+                    dangTroVe = false;
+                    // Có thể về trang chủ dù SQL không truy cập được; dữ liệu đã xác nhận vẫn được giữ.
+                    daTamDung = true;
+                    new TrangChuSV(nguoiDung).setVisible(true);
+                    dispose();
+                });
+            }
+        });
     }//GEN-LAST:event_btnTroVeActionPerformed
 
     public static void main(String[] args) {

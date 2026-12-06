@@ -1,5 +1,7 @@
 package hethong;
 
+import Helper.GiaoDienBang;
+
 import connectionSQLServer.SaoLuuPhucHoiDAO;
 import connectionSQLServer.SaoLuuPhucHoiDAO.BanSaoLuu;
 import java.awt.BorderLayout;
@@ -24,7 +26,6 @@ import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
 import session.sessionGiaoVien;
 
 /**
@@ -47,6 +48,12 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
 
     public SaoLuuPhucHoi(sessionGiaoVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblBanSaoLuu, scrBanSaoLuu,
+                new int[]{48, 156, 220}, new int[]{0, 1, 2});
+        tblBanSaoLuu.getColumnModel().getColumn(0).setHeaderValue("STT");
+        tblBanSaoLuu.getColumnModel().getColumn(1).setHeaderValue("Chọn bản backup");
+        GiaoDienBang.cotSoThuTu(tblBanSaoLuu, 0);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new Color(245, 246, 248));
         setLocationRelativeTo(null);
@@ -178,32 +185,6 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
     }
 
     private void dinhDangBangSaoLuu() {
-        tblBanSaoLuu.setIntercellSpacing(new Dimension(1, 1));
-
-        JTableHeader dauBang = tblBanSaoLuu.getTableHeader();
-        dauBang.setPreferredSize(new Dimension(0, 42));
-
-        JLabel tieuDeCot = new JLabel("", SwingConstants.CENTER);
-        tieuDeCot.setFont(tblBanSaoLuu.getFont().deriveFont(Font.BOLD));
-        tieuDeCot.setForeground(tblBanSaoLuu.getForeground());
-        tieuDeCot.setBackground(new Color(245, 246, 248));
-        tieuDeCot.setOpaque(true);
-        tieuDeCot.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 1, tblBanSaoLuu.getGridColor()));
-        dauBang.setDefaultRenderer((bang, giaTri, duocChon, coFocus, dong, cot) -> {
-            tieuDeCot.setText(giaTri.toString());
-            return tieuDeCot;
-        });
-
-        JLabel dauDong = new JLabel();
-        dauDong.setOpaque(true);
-        dauDong.setBackground(new Color(245, 246, 248));
-        dauDong.setForeground(tblBanSaoLuu.getForeground());
-        dauDong.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 0));
-        tblBanSaoLuu.getColumnModel().getColumn(0).setCellRenderer((bang, giaTri, duocChon, coFocus, dong, cot) -> {
-            dauDong.setText(bang.isRowSelected(dong) ? "▸" : "");
-            return dauDong;
-        });
-
         DefaultTableModel moHinh = (DefaultTableModel) tblBanSaoLuu.getModel();
         moHinh.addTableModelListener(e -> {
             if (dangCapNhatChonBanSaoLuu
@@ -297,12 +278,12 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         tblBanSaoLuu.setCellSelectionEnabled(true);
         tblBanSaoLuu.setFillsViewportHeight(true);
         tblBanSaoLuu.setGridColor(new java.awt.Color(226, 229, 234));
-        tblBanSaoLuu.setRowHeight(26);
+        tblBanSaoLuu.setRowHeight(44);
         tblBanSaoLuu.setSelectionBackground(new java.awt.Color(253, 232, 234));
         tblBanSaoLuu.setSelectionForeground(new java.awt.Color(36, 43, 54));
         tblBanSaoLuu.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         tblBanSaoLuu.setShowHorizontalLines(true);
-        tblBanSaoLuu.setShowVerticalLines(true);
+        tblBanSaoLuu.setShowVerticalLines(false);
         tblBanSaoLuu.getTableHeader().setReorderingAllowed(false);
         tblBanSaoLuu.getTableHeader().setResizingAllowed(false);
         dinhDangBangSaoLuu();
@@ -374,7 +355,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, Short.MAX_VALUE))
         );
 

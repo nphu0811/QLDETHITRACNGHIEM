@@ -284,7 +284,7 @@ public final class QuanLyDAO {
     }
 
     public static void doiMatKhau(sessionGiaoVien giaoVien, String matKhauMoi) throws SQLException {
-        ghi(giaoVien, "{call dbo.SP_DoiMatKhauQuanLy(?)}", matKhauMoi);
+        ghi(giaoVien, "{call dbo.SP_DoiMatKhauQuanLy(?, ?)}", giaoVien.getTenDangNhap(), matKhauMoi);
     }
 
     private static ArrayList<Object[]> doc(sessionGiaoVien giaoVien, String sql, Object... thamSo)

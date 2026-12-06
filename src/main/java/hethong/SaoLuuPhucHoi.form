@@ -38,7 +38,7 @@
       <Group type="103" groupAlignment="0" attributes="0">
         <Group type="102" attributes="0">
           <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-          <Component id="pnlNoiDung" min="-2" max="-2" attributes="0"/>
+          <Component id="pnlNoiDung" max="32767" attributes="0"/>
           <EmptySpace min="16" pref="16" max="32767" attributes="0"/>
         </Group>
       </Group>
@@ -219,7 +219,7 @@
                 <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ea" green="e5" red="e2" type="rgb"/>
                 </Property>
-                <Property name="rowHeight" type="int" value="26"/>
+                <Property name="rowHeight" type="int" value="44"/>
                 <Property name="selectionBackground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="ea" green="e8" red="fd" type="rgb"/>
                 </Property>
@@ -228,7 +228,7 @@
                 </Property>
                 <Property name="selectionMode" type="int" value="0"/>
                 <Property name="showHorizontalLines" type="boolean" value="true"/>
-                <Property name="showVerticalLines" type="boolean" value="true"/>
+                <Property name="showVerticalLines" type="boolean" value="false"/>
                 <Property name="tableHeader" type="javax.swing.table.JTableHeader" editor="org.netbeans.modules.form.editors2.JTableHeaderEditor">
                   <TableHeader reorderingAllowed="false" resizingAllowed="false"/>
                 </Property>

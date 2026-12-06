@@ -1,5 +1,7 @@
 package quanly;
 
+import Helper.GiaoDienBang;
+
 import java.util.List;
 import java.util.Objects;
 import javax.swing.JTable;
@@ -31,6 +33,9 @@ public class NhapGiaoVien extends javax.swing.JFrame {
 
     public NhapGiaoVien(sessionGiaoVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblGiaoVien, scrTblGiaoVien,
+                new int[]{100, 160, 100, 148, 240}, new int[]{0, 3}, 1, 2, 4);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
@@ -351,7 +356,8 @@ public class NhapGiaoVien extends javax.swing.JFrame {
         scrTblGiaoVien = new javax.swing.JScrollPane();
         tblGiaoVien = new javax.swing.JTable();
         tblGiaoVien.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        tblGiaoVien.setRowHeight(28);
+        tblGiaoVien.setRowHeight(44);
+        tblGiaoVien.setShowVerticalLines(false);
         tblGiaoVien.setAutoCreateRowSorter(true);
         tblGiaoVien.setFillsViewportHeight(true);
         tblGiaoVien.setModel(new javax.swing.table.DefaultTableModel(new Object[][] {}, new String[] {"Mã GV", "Họ", "Tên", "Số điện thoại", "Địa chỉ"}) {
@@ -438,7 +444,7 @@ public class NhapGiaoVien extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(16, 16, 16)));
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("PTIT | QUẢN LÝ GIÁO VIÊN");

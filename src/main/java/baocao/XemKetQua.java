@@ -33,6 +33,7 @@ public class XemKetQua extends javax.swing.JFrame {
         initComponents();
         this.nguoiDung = nguoiDung;
         this.veBangDiem = veBangDiem;
+        dinhDangBangChiTiet();
         // Đây là màn hình chi tiết, không cho nhập thông tin của người khác.
         txtLogin.setEditable(false);
         txtNgayThi.setEditable(false);
@@ -56,6 +57,8 @@ public class XemKetQua extends javax.swing.JFrame {
         }
         btnTroVe.setVisible(coSinhVien);
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
+        java.awt.Rectangle manHinh = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        setSize(Math.min(1400, manHinh.width - 48), Math.min(850, manHinh.height - 48));
         setLocationRelativeTo(null);
         if (baiThi != null) hienThiBai(baiThi);
         else if (coSinhVien) taiBaiGanNhat();
@@ -72,8 +75,14 @@ public class XemKetQua extends javax.swing.JFrame {
         DefaultTableModel model = (DefaultTableModel) tblChiTietBaiThi.getModel();
         model.setRowCount(0);
         for (CauHoi cau : baiThi.cauHoi) {
-            model.addRow(new Object[]{cau.getMaCauHoi(), cau.getCauTraLoi(), cau.getDapAn()});
+            model.addRow(new Object[]{cau.getThuTu(), cau.getMaCauHoi(), cau.getNoiDung(),
+                cau.getNoiDungA(), cau.getNoiDungB(), cau.getNoiDungC(), cau.getNoiDungD(),
+                cau.getCauTraLoi().isEmpty() ? "Chưa chọn" : cau.getCauTraLoi(), cau.getDapAn()});
         }
+    }
+
+    private void dinhDangBangChiTiet() {
+        new BangChiTietBaiThi(tblChiTietBaiThi, scrTblChiTietBaiThi);
     }
 
     private void taiBaiGanNhat() {
@@ -102,7 +111,6 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlNoiDung = new javax.swing.JPanel();
         lblTieuDe = new javax.swing.JLabel();
-        lblMoTa = new javax.swing.JLabel();
         pnlTxtLogin = new javax.swing.JPanel();
         lblTxtLogin = new javax.swing.JLabel();
         txtLogin = new javax.swing.JTextField();
@@ -144,13 +152,9 @@ public class XemKetQua extends javax.swing.JFrame {
         pnlNoiDung.setBackground(new java.awt.Color(255, 255, 255));
         pnlNoiDung.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
-        lblTieuDe.setText("XEM LẠI BÀI THI");
         lblTieuDe.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblTieuDe.setForeground(new java.awt.Color(205, 32, 45));
-
-        lblMoTa.setText("Tra cứu các câu đã thi và đối chiếu đáp án");
-        lblMoTa.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblMoTa.setForeground(new java.awt.Color(107, 114, 128));
+        lblTieuDe.setText("CHI TIẾT BÀI THI");
 
         pnlTxtLogin.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -158,9 +162,9 @@ public class XemKetQua extends javax.swing.JFrame {
         lblTxtLogin.setForeground(new java.awt.Color(36, 43, 54));
         lblTxtLogin.setText("Mã sinh viên");
 
+        txtLogin.setEditable(false);
         txtLogin.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtLogin.setForeground(new java.awt.Color(36, 43, 54));
-        txtLogin.setEditable(false);
 
         javax.swing.GroupLayout pnlTxtLoginLayout = new javax.swing.GroupLayout(pnlTxtLogin);
         pnlTxtLogin.setLayout(pnlTxtLoginLayout);
@@ -181,9 +185,9 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtLop.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtLop.setText("Lớp");
         lblTxtLop.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtLop.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtLop.setText("Lớp");
 
         txtLop.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtLop.setForeground(new java.awt.Color(36, 43, 54));
@@ -194,7 +198,7 @@ public class XemKetQua extends javax.swing.JFrame {
         pnlTxtLopLayout.setHorizontalGroup(
             pnlTxtLopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTxtLop, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtLop, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(txtLop)
         );
         pnlTxtLopLayout.setVerticalGroup(
             pnlTxtLopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -206,13 +210,13 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtHoTen.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtHoTen.setText("Họ tên");
         lblTxtHoTen.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtHoTen.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtHoTen.setText("Họ tên");
 
+        txtHoTen.setEditable(false);
         txtHoTen.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtHoTen.setForeground(new java.awt.Color(36, 43, 54));
-        txtHoTen.setEditable(false);
 
         javax.swing.GroupLayout pnlTxtHoTenLayout = new javax.swing.GroupLayout(pnlTxtHoTen);
         pnlTxtHoTen.setLayout(pnlTxtHoTenLayout);
@@ -231,9 +235,9 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtMonHoc.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtMonHoc.setText("Môn thi");
         lblTxtMonHoc.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtMonHoc.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtMonHoc.setText("Môn thi");
 
         txtMonHoc.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtMonHoc.setForeground(new java.awt.Color(36, 43, 54));
@@ -244,7 +248,7 @@ public class XemKetQua extends javax.swing.JFrame {
         pnlTxtMonHocLayout.setHorizontalGroup(
             pnlTxtMonHocLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTxtMonHoc, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtMonHoc, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(txtMonHoc)
         );
         pnlTxtMonHocLayout.setVerticalGroup(
             pnlTxtMonHocLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -256,9 +260,9 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtTrinhDo.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtTrinhDo.setText("Trình độ");
         lblTxtTrinhDo.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtTrinhDo.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtTrinhDo.setText("Trình độ");
 
         txtTrinhDo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtTrinhDo.setForeground(new java.awt.Color(36, 43, 54));
@@ -269,7 +273,7 @@ public class XemKetQua extends javax.swing.JFrame {
         pnlTxtTrinhDoLayout.setHorizontalGroup(
             pnlTxtTrinhDoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTxtTrinhDo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtTrinhDo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(txtTrinhDo)
         );
         pnlTxtTrinhDoLayout.setVerticalGroup(
             pnlTxtTrinhDoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -281,9 +285,9 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtLanThi.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtLanThi.setText("Lần thi");
         lblTxtLanThi.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtLanThi.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtLanThi.setText("Lần thi");
 
         txtLanThi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtLanThi.setForeground(new java.awt.Color(36, 43, 54));
@@ -294,7 +298,7 @@ public class XemKetQua extends javax.swing.JFrame {
         pnlTxtLanThiLayout.setHorizontalGroup(
             pnlTxtLanThiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTxtLanThi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(txtLanThi, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(txtLanThi)
         );
         pnlTxtLanThiLayout.setVerticalGroup(
             pnlTxtLanThiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -306,14 +310,14 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtNgayThi.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtNgayThi.setText("Ngày thi");
         lblTxtNgayThi.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtNgayThi.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtNgayThi.setText("Ngày thi");
 
-        txtNgayThi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtNgayThi.setEditable(false);
         txtNgayThi.setForeground(new java.awt.Color(36, 43, 54));
         txtNgayThi.setToolTipText("dd/MM/yyyy");
-        txtNgayThi.setEditable(false);
+        txtNgayThi.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
 
         javax.swing.GroupLayout pnlTxtNgayThiLayout = new javax.swing.GroupLayout(pnlTxtNgayThi);
         pnlTxtNgayThi.setLayout(pnlTxtNgayThiLayout);
@@ -331,7 +335,8 @@ public class XemKetQua extends javax.swing.JFrame {
         );
 
         tblChiTietBaiThi.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        tblChiTietBaiThi.setRowHeight(28);
+        tblChiTietBaiThi.setRowHeight(64);
+        tblChiTietBaiThi.setShowVerticalLines(false);
         tblChiTietBaiThi.setAutoCreateRowSorter(true);
         tblChiTietBaiThi.setFillsViewportHeight(true);
         tblChiTietBaiThi.setModel(new javax.swing.table.DefaultTableModel(
@@ -339,11 +344,11 @@ public class XemKetQua extends javax.swing.JFrame {
 
             },
             new String [] {
-                "Câu số (trong bộ đề)", "Đã chọn", "Đáp án"
+                "STT", "Mã câu", "Nội dung", "A", "B", "C", "D", "Đã chọn", "Đáp án đúng"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false
+                false, false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -354,13 +359,13 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtDiem.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtDiem.setText("Điểm");
         lblTxtDiem.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtDiem.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtDiem.setText("Điểm");
 
+        txtDiem.setEditable(false);
         txtDiem.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtDiem.setForeground(new java.awt.Color(36, 43, 54));
-        txtDiem.setEditable(false);
 
         javax.swing.GroupLayout pnlTxtDiemLayout = new javax.swing.GroupLayout(pnlTxtDiem);
         pnlTxtDiem.setLayout(pnlTxtDiemLayout);
@@ -379,13 +384,13 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtSoCauDung.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtSoCauDung.setText("Số câu đúng");
         lblTxtSoCauDung.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtSoCauDung.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtSoCauDung.setText("Số câu đúng");
 
+        txtSoCauDung.setEditable(false);
         txtSoCauDung.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtSoCauDung.setForeground(new java.awt.Color(36, 43, 54));
-        txtSoCauDung.setEditable(false);
 
         javax.swing.GroupLayout pnlTxtSoCauDungLayout = new javax.swing.GroupLayout(pnlTxtSoCauDung);
         pnlTxtSoCauDung.setLayout(pnlTxtSoCauDungLayout);
@@ -404,13 +409,13 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pnlTxtTongSoCau.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTxtTongSoCau.setText("Tổng số câu");
         lblTxtTongSoCau.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         lblTxtTongSoCau.setForeground(new java.awt.Color(36, 43, 54));
+        lblTxtTongSoCau.setText("Tổng số câu");
 
+        txtTongSoCau.setEditable(false);
         txtTongSoCau.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtTongSoCau.setForeground(new java.awt.Color(36, 43, 54));
-        txtTongSoCau.setEditable(false);
 
         javax.swing.GroupLayout pnlTxtTongSoCauLayout = new javax.swing.GroupLayout(pnlTxtTongSoCau);
         pnlTxtTongSoCau.setLayout(pnlTxtTongSoCauLayout);
@@ -435,7 +440,6 @@ public class XemKetQua extends javax.swing.JFrame {
         pnlNoiDungLayout.setHorizontalGroup(
             pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(lblTieuDe, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(lblMoTa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
                 .addComponent(pnlTxtLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -450,7 +454,7 @@ public class XemKetQua extends javax.swing.JFrame {
                 .addComponent(pnlTxtLanThi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
                 .addComponent(pnlTxtNgayThi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addComponent(scrTblChiTietBaiThi)
+            .addComponent(scrTblChiTietBaiThi, javax.swing.GroupLayout.DEFAULT_SIZE, 818, Short.MAX_VALUE)
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
                 .addComponent(pnlTxtDiem, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(8, 8, 8)
@@ -463,9 +467,7 @@ public class XemKetQua extends javax.swing.JFrame {
             pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlNoiDungLayout.createSequentialGroup()
                 .addComponent(lblTieuDe)
-                .addGap(8, 8, 8)
-                .addComponent(lblMoTa)
-                .addGap(8, 8, 8)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(pnlTxtLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(pnlTxtLop, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -500,7 +502,7 @@ public class XemKetQua extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
 
@@ -532,40 +534,39 @@ public class XemKetQua extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnTroVe;
-    private javax.swing.JTextField txtLanThi;
-    private javax.swing.JTextField txtLop;
-    private javax.swing.JTextField txtMonHoc;
-    private javax.swing.JTextField txtTrinhDo;
-    private javax.swing.JLabel lblTxtLanThi;
-    private javax.swing.JLabel lblTxtLop;
-    private javax.swing.JLabel lblTxtMonHoc;
-    private javax.swing.JLabel lblTxtTrinhDo;
-    private javax.swing.JLabel lblMoTa;
     private javax.swing.JLabel lblTieuDe;
     private javax.swing.JLabel lblTxtDiem;
     private javax.swing.JLabel lblTxtHoTen;
+    private javax.swing.JLabel lblTxtLanThi;
     private javax.swing.JLabel lblTxtLogin;
+    private javax.swing.JLabel lblTxtLop;
+    private javax.swing.JLabel lblTxtMonHoc;
     private javax.swing.JLabel lblTxtNgayThi;
     private javax.swing.JLabel lblTxtSoCauDung;
     private javax.swing.JLabel lblTxtTongSoCau;
-    private javax.swing.JPanel pnlTxtLanThi;
-    private javax.swing.JPanel pnlTxtLop;
-    private javax.swing.JPanel pnlTxtMonHoc;
-    private javax.swing.JPanel pnlTxtTrinhDo;
+    private javax.swing.JLabel lblTxtTrinhDo;
     private javax.swing.JPanel pnlNoiDung;
     private javax.swing.JPanel pnlTxtDiem;
     private javax.swing.JPanel pnlTxtHoTen;
+    private javax.swing.JPanel pnlTxtLanThi;
     private javax.swing.JPanel pnlTxtLogin;
+    private javax.swing.JPanel pnlTxtLop;
+    private javax.swing.JPanel pnlTxtMonHoc;
     private javax.swing.JPanel pnlTxtNgayThi;
     private javax.swing.JPanel pnlTxtSoCauDung;
     private javax.swing.JPanel pnlTxtTongSoCau;
+    private javax.swing.JPanel pnlTxtTrinhDo;
     private javax.swing.JScrollPane scrTblChiTietBaiThi;
     private javax.swing.JTable tblChiTietBaiThi;
     private javax.swing.JTextField txtDiem;
     private javax.swing.JTextField txtHoTen;
+    private javax.swing.JTextField txtLanThi;
     private javax.swing.JTextField txtLogin;
+    private javax.swing.JTextField txtLop;
+    private javax.swing.JTextField txtMonHoc;
     private javax.swing.JTextField txtNgayThi;
     private javax.swing.JTextField txtSoCauDung;
     private javax.swing.JTextField txtTongSoCau;
+    private javax.swing.JTextField txtTrinhDo;
     // End of variables declaration//GEN-END:variables
 }

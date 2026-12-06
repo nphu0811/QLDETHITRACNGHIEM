@@ -8,7 +8,7 @@ public class BaiThi {
     public ArrayList<CauHoi> cauHoi = new ArrayList<>();
     public int viTriCau; // Java bắt đầu từ 0, THUTU trong SQL bắt đầu từ 1.
     public long conLaiMillis;
-    public long mocDocThoiGian; // nanoTime ngay trước khi yêu cầu SQL trả thời gian.
+    public long daThiMillis; // Tổng thời gian làm bài đã được lưu trong SQL.
     public boolean daNop;
     public int soCauDung;
     public double diem;

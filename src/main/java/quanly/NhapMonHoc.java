@@ -1,5 +1,7 @@
 package quanly;
 
+import Helper.GiaoDienBang;
+
 import connectionSQLServer.QuanLyDAO;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -26,6 +28,9 @@ public class NhapMonHoc extends javax.swing.JFrame {
 
     public NhapMonHoc(sessionGiaoVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblMonHoc, scrTblMonHoc,
+                new int[]{140, 320}, new int[]{0}, 1);
         this.nguoiDung = nguoiDung;
         bangMonHoc = (DefaultTableModel) tblMonHoc.getModel();
         tblMonHoc.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -238,7 +243,8 @@ public class NhapMonHoc extends javax.swing.JFrame {
         scrTblMonHoc = new javax.swing.JScrollPane();
         tblMonHoc = new javax.swing.JTable();
         tblMonHoc.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        tblMonHoc.setRowHeight(28);
+        tblMonHoc.setRowHeight(44);
+        tblMonHoc.setShowVerticalLines(false);
         tblMonHoc.setAutoCreateRowSorter(true);
         tblMonHoc.setFillsViewportHeight(true);
         tblMonHoc.setModel(new javax.swing.table.DefaultTableModel(new Object[][] {}, new String[] {"Mã môn học", "Tên môn học"}) {
@@ -319,7 +325,7 @@ public class NhapMonHoc extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(16, 16, 16)));
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("PTIT | QUẢN LÝ MÔN HỌC");

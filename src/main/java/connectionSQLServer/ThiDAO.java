@@ -15,7 +15,7 @@ import models.DiemThi;
 import models.MonHoc;
 import session.sessionSinhVien;
 
-// Chỉ gọi stored procedure. Ngày được thi, hạn giờ và điểm do SQL quyết định.
+// Java gửi tổng thời gian đã thi; SQL kiểm tra thời lượng, ngày bắt đầu và chấm điểm.
 public class ThiDAO {
     public static sessionSinhVien dangNhap(String maSV) throws SQLException {
         sessionSinhVien sinhVien = new sessionSinhVien();
@@ -110,7 +110,7 @@ public class ThiDAO {
         return caThi;
     }
 
-    private static BaiThi doc(String lenh, sessionSinhVien sinhVien, String maMH, Integer lan) throws SQLException {
+    private static BaiThi doc(String lenh, sessionSinhVien sinhVien, String maMH, Integer lan, long... thoiGian) throws SQLException {
         try (Connection ketNoi = ketNoi(sinhVien); CallableStatement cs = ketNoi.prepareCall(lenh)) {
             cs.setQueryTimeout(15);
             cs.setString(1, sinhVien.getMaSV());
@@ -118,21 +118,22 @@ public class ThiDAO {
             else cs.setString(2, maMH);
             if (lan == null) cs.setNull(3, Types.SMALLINT);
             else cs.setInt(3, lan);
+            if (thoiGian.length > 0) cs.setLong(4, thoiGian[0]);
 
             BaiThi baiThi = new BaiThi();
-            // Trừ cả thời gian chờ SQL/truyền dữ liệu/hiển thị khỏi đồng hồ.
-            baiThi.mocDocThoiGian = System.nanoTime();
             try (ResultSet rs = cs.executeQuery()) {
                 while (rs.next()) {
                     if (baiThi.caThi == null) {
                         baiThi.caThi = docCaThi(rs);
                         baiThi.viTriCau = rs.getInt("CAUDANGXEM") - 1;
                         baiThi.conLaiMillis = Math.max(0, rs.getLong("CONLAI_MS"));
+                        baiThi.daThiMillis = rs.getLong("THOIGIANDATHI_MS");
                         baiThi.daNop = rs.getBoolean("DANOP");
                         baiThi.soCauDung = rs.getInt("SOCAUDUNG");
                         baiThi.diem = rs.getDouble("DIEM");
                     }
                     CauHoi cau = new CauHoi();
+                    cau.setThuTu(rs.getInt("THUTU"));
                     cau.setMaCauHoi(String.valueOf(rs.getInt("CAUHOI")));
                     cau.setNoiDung(rs.getString("NOIDUNG"));
                     cau.setNoiDungA(rs.getString("A"));
@@ -153,8 +154,8 @@ public class ThiDAO {
         return doc("{call dbo.SP_MoBaiThi(?,?,?)}", sinhVien, caThi.getMaMH(), caThi.getLan());
     }
 
-    public static BaiThi nop(sessionSinhVien sinhVien, CaThi caThi) throws SQLException {
-        return doc("{call dbo.SP_NopBaiThi(?,?,?)}", sinhVien, caThi.getMaMH(), caThi.getLan());
+    public static BaiThi nop(sessionSinhVien sinhVien, CaThi caThi, long daThiMillis) throws SQLException {
+        return doc("{call dbo.SP_NopBaiThi(?,?,?,?)}", sinhVien, caThi.getMaMH(), caThi.getLan(), daThiMillis);
     }
 
     public static BaiThi xem(sessionSinhVien sinhVien) throws SQLException {
@@ -186,9 +187,9 @@ public class ThiDAO {
         return danhSach;
     }
 
-    public static void luu(sessionSinhVien sinhVien, CaThi caThi, int viTri, String luaChon) throws SQLException {
+    public static void luu(sessionSinhVien sinhVien, CaThi caThi, int viTri, String luaChon, long daThiMillis) throws SQLException {
         try (Connection ketNoi = ketNoi(sinhVien);
-                CallableStatement cs = ketNoi.prepareCall("{call dbo.SP_LuuTienDoThi(?,?,?,?,?,?)}")) {
+                CallableStatement cs = ketNoi.prepareCall("{call dbo.SP_LuuTienDoThi(?,?,?,?,?,?,?)}")) {
             cs.setQueryTimeout(15);
             cs.setString(1, sinhVien.getMaSV());
             cs.setString(2, caThi.getMaMH());
@@ -197,8 +198,37 @@ public class ThiDAO {
             if (luaChon == null) cs.setNull(5, Types.NVARCHAR);
             else cs.setString(5, luaChon);
             cs.setInt(6, viTri + 1);
+            cs.setLong(7, daThiMillis);
             cs.execute();
         }
+    }
+
+    public static long dongBoThoiGian(sessionSinhVien sinhVien, CaThi caThi, long daThiMillis) throws SQLException {
+        try (Connection ketNoi = ketNoi(sinhVien);
+                CallableStatement cs = ketNoi.prepareCall("{call dbo.SP_DongBoThoiGianThi(?,?,?,?)}")) {
+            ganKhoaBai(cs, sinhVien, caThi, daThiMillis);
+            try (ResultSet rs = cs.executeQuery()) {
+                if (!rs.next()) throw new SQLException("Không đọc được thời gian bài thi.");
+                return Math.max(0, rs.getLong("CONLAI_MS"));
+            }
+        }
+    }
+
+    public static void tamDung(sessionSinhVien sinhVien, CaThi caThi, long daThiMillis) throws SQLException {
+        try (Connection ketNoi = ketNoi(sinhVien);
+                CallableStatement cs = ketNoi.prepareCall("{call dbo.SP_TamDungBaiThi(?,?,?,?)}")) {
+            ganKhoaBai(cs, sinhVien, caThi, daThiMillis);
+            cs.execute();
+        }
+    }
+
+    private static void ganKhoaBai(CallableStatement cs, sessionSinhVien sinhVien, CaThi caThi, long daThiMillis)
+            throws SQLException {
+        cs.setQueryTimeout(5);
+        cs.setString(1, sinhVien.getMaSV());
+        cs.setString(2, caThi.getMaMH());
+        cs.setInt(3, caThi.getLan());
+        cs.setLong(4, daThiMillis);
     }
 
     public static CaThi dangDo(sessionSinhVien sinhVien) throws SQLException {

@@ -1,5 +1,7 @@
 package baocao;
 
+import Helper.GiaoDienBang;
+
 import connectionSQLServer.ThiDAO;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -25,6 +27,9 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
 
     public BangDiemSinhVien(sessionSinhVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblBangDiem, scrTblBangDiem,
+                new int[]{104, 300, 128, 88, 88}, new int[]{0, 2, 3, 4}, 1);
         this.nguoiDung = nguoiDung;
         if (nguoiDung != null) {
             txtMaSV.setText(nguoiDung.getMaSV());
@@ -196,7 +201,8 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
         scrTblBangDiem = new javax.swing.JScrollPane();
         tblBangDiem = new javax.swing.JTable();
         tblBangDiem.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        tblBangDiem.setRowHeight(28);
+        tblBangDiem.setRowHeight(44);
+        tblBangDiem.setShowVerticalLines(false);
         tblBangDiem.setAutoCreateRowSorter(true);
         tblBangDiem.setFillsViewportHeight(true);
         tblBangDiem.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
@@ -291,7 +297,7 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(16, 16, 16)));
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("PTIT | BẢNG ĐIỂM SINH VIÊN");

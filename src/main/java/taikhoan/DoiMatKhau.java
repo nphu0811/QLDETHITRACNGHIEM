@@ -9,7 +9,7 @@ import session.sessionGiaoVien;
 import trangchu.TrangChuGV;
 
 /**
- * Giao diện DoiMatKhau. Nghiệp vụ sẽ được bổ sung trong các event handler.
+ * Đổi mật khẩu SQL login của giảng viên đang đăng nhập.
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class DoiMatKhau extends javax.swing.JFrame {

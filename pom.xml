@@ -77,7 +77,7 @@
         <!-- Bạn đang muốn dùng JDK 21 -->
         <maven.compiler.release>21</maven.compiler.release>
 
-        <exec.mainClass>com.mycompany.thitracnghiem.GiaoDienDangNhap</exec.mainClass>
+        <exec.mainClass>dangNhapdangKy.DangNhap</exec.mainClass>
     </properties>
 
 </project>

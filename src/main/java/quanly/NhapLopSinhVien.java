@@ -1,5 +1,7 @@
 package quanly;
 
+import Helper.GiaoDienBang;
+
 import com.github.lgooddatepicker.components.DatePickerSettings;
 import java.time.LocalDate;
 import java.util.List;
@@ -34,6 +36,11 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
 
     public NhapLopSinhVien(sessionGiaoVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblLop, scrTblLop,
+                new int[]{128, 280}, new int[]{0}, 1);
+        GiaoDienBang.apDung(tblSinhVien, scrTblSinhVien,
+                new int[]{104, 160, 100, 124, 240, 128}, new int[]{0, 3, 5}, 1, 2, 4);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
@@ -382,7 +389,8 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         txtLopTim.setToolTipText("Nhập mã hoặc tên lớp để tìm (để trống để tải lại tất cả)");
 
         tblLop.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        tblLop.setRowHeight(28);
+        tblLop.setRowHeight(44);
+        tblLop.setShowVerticalLines(false);
         tblLop.setAutoCreateRowSorter(true);
         tblLop.setFillsViewportHeight(true);
         tblLop.setModel(new javax.swing.table.DefaultTableModel(
@@ -666,7 +674,8 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         txtSVTim.setToolTipText("Nhập mã, họ tên hoặc địa chỉ sinh viên để tìm (để trống để tải lại tất cả)");
 
         tblSinhVien.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        tblSinhVien.setRowHeight(28);
+        tblSinhVien.setRowHeight(44);
+        tblSinhVien.setShowVerticalLines(false);
         tblSinhVien.setAutoCreateRowSorter(true);
         tblSinhVien.setFillsViewportHeight(true);
         tblSinhVien.setModel(new javax.swing.table.DefaultTableModel(
@@ -794,7 +803,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
 

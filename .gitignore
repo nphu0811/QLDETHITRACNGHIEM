@@ -4,8 +4,13 @@
 
 # Local backups, working notes, and helper scripts
 /.codex-backups/
+/sql/THITRACNGHIEM-full.sql
 /docs/
-/tools/
+/tools/*
+!/tools/check_ui_forms.py
+!/tools/export_database.py
+!/tools/export_database.ps1
+!/tools/verify.ps1
 
 # Local IDE settings
 /.idea/

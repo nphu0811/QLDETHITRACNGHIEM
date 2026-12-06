@@ -1,3 +1,4 @@
+-- Migration nền lịch sử. Database hiện tại dùng 20261204-dong-bo-bai-thi.sql; không chạy file này sau migration mới.
 -- Chạy với database THITRACNGHIEM được chọn trong SSMS.
 -- Script có thể chạy lại; không xóa dữ liệu đã có.
 SET NOCOUNT ON;
@@ -140,25 +141,35 @@ END;
 GO
 
 CREATE OR ALTER PROCEDURE dbo.SP_MoBaiThi
-    @MASV NCHAR(8), @MAMH NCHAR(5), @LAN SMALLINT
+    @MASV NCHAR(8),
+    @MAMH NCHAR(5),
+    @LAN SMALLINT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
+
+    DECLARE @HanKetThuc DATETIME2(3);
+
     BEGIN TRY
         BEGIN TRANSACTION;
+
         DECLARE @Khoa INT, @TenKhoa NVARCHAR(255) = N'BaiThi:' + RTRIM(@MASV);
         EXEC @Khoa = sys.sp_getapplock @Resource = @TenKhoa,
             @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
         IF @Khoa < 0 THROW 50001, N'Bài thi đang được xử lý, vui lòng thử lại.', 1;
 
-        -- Có bài đang làm thì tiếp tục bài đó, không tạo thêm một bài khác.
-        IF EXISTS (SELECT 1 FROM dbo.TRANGTHAITHI WHERE MASV = @MASV)
-            SELECT TOP (1) @MAMH = MAMH, @LAN = LAN
-            FROM dbo.TRANGTHAITHI WHERE MASV = @MASV ORDER BY BATDAU, THUTU;
+        -- Có bài đang làm thì tiếp tục bài đó, không tạo thêm một bài khác (chỉ đọc dòng THUTU = 1).
+        SELECT TOP (1)
+            @MAMH = MAMH,
+            @LAN = LAN,
+            @HanKetThuc = HANKETTHUC
+        FROM dbo.TRANGTHAITHI
+        WHERE MASV = @MASV AND THUTU = 1
+        ORDER BY BATDAU;
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.BANGDIEM WHERE MASV = @MASV AND MAMH = @MAMH AND LAN = @LAN)
-            AND NOT EXISTS (SELECT 1 FROM dbo.TRANGTHAITHI WHERE MASV = @MASV AND MAMH = @MAMH AND LAN = @LAN)
+        IF @HanKetThuc IS NULL
+            AND NOT EXISTS (SELECT 1 FROM dbo.BANGDIEM WHERE MASV = @MASV AND MAMH = @MAMH AND LAN = @LAN)
         BEGIN
             DECLARE @Ngay DATE, @TrinhDo CHAR(1), @SoCau SMALLINT, @Phut SMALLINT, @Ten NVARCHAR(50);
             SELECT @Ngay = CONVERT(DATE, dk.NGAYTHI), @TrinhDo = dk.TRINHDO,
@@ -196,23 +207,27 @@ BEGIN
             IF @@ROWCOUNT <> @CungTrinhDo
                 THROW 50006, N'Bộ đề chưa đủ câu hỏi đúng trình độ.', 1;
 
-            INSERT @Cau
-            SELECT TOP (@ThapHon) CAUHOI, TRINHDO, NOIDUNG, A, B, C, D, DAP_AN FROM dbo.BODE b
-            WHERE MAMH = @MAMH
-                AND ((@TrinhDo = 'A' AND TRINHDO IN ('B', 'C')) OR (@TrinhDo = 'B' AND TRINHDO = 'C'))
-                AND DAP_AN IN ('A', 'B', 'C', 'D')
-                AND NOIDUNG IS NOT NULL AND A IS NOT NULL AND B IS NOT NULL AND C IS NOT NULL AND D IS NOT NULL
-                AND NOT EXISTS (SELECT 1 FROM @Cau c WHERE c.CAUHOI = b.CAUHOI)
-            ORDER BY NEWID();
-            IF @@ROWCOUNT <> @ThapHon
-                THROW 50006, N'Bộ đề chưa đủ câu hỏi trình độ thấp hơn.', 1;
+            IF @ThapHon > 0
+            BEGIN
+                INSERT @Cau
+                SELECT TOP (@ThapHon) CAUHOI, TRINHDO, NOIDUNG, A, B, C, D, DAP_AN FROM dbo.BODE
+                WHERE MAMH = @MAMH
+                    AND ((@TrinhDo = 'A' AND TRINHDO = 'B') OR (@TrinhDo = 'B' AND TRINHDO = 'C'))
+                    AND DAP_AN IN ('A', 'B', 'C', 'D')
+                    AND NOIDUNG IS NOT NULL AND A IS NOT NULL AND B IS NOT NULL AND C IS NOT NULL AND D IS NOT NULL
+                ORDER BY NEWID();
+                IF @@ROWCOUNT <> @ThapHon
+                    THROW 50006, N'Bộ đề chưa đủ câu hỏi trình độ thấp hơn.', 1;
+            END;
 
             DECLARE @BatDau DATETIME2(3) = SYSUTCDATETIME();
+            SET @HanKetThuc = DATEADD(MINUTE, @Phut, @BatDau);
+
             INSERT dbo.TRANGTHAITHI (MASV, MAMH, LAN, THUTU, CAUHOI, TENMH, NGAYTHI,
                 TRINHDO, SOCAUTHI, THOIGIAN, BATDAU, HANKETTHUC, CAUDANGXEM,
                 TRINHDOCAU, NOIDUNG, A, B, C, D, DAP_AN, CAUTRALOI)
             SELECT @MASV, @MAMH, @LAN, ROW_NUMBER() OVER (ORDER BY NEWID()), b.CAUHOI, @Ten, @Ngay,
-                @TrinhDo, @SoCau, @Phut, @BatDau, DATEADD(MINUTE, @Phut, @BatDau), 1,
+                @TrinhDo, @SoCau, @Phut, @BatDau, @HanKetThuc, 1,
                 b.TRINHDO, b.NOIDUNG, b.A, b.B, b.C, b.D, b.DAP_AN, N''
             FROM @Cau b;
             IF @@ROWCOUNT <> @SoCau THROW 50006, N'Chưa tạo được đầy đủ câu hỏi của bài thi.', 1;
@@ -220,12 +235,11 @@ BEGIN
         COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        IF XACT_STATE() <> 0 ROLLBACK TRANSACTION;
         THROW;
     END CATCH;
 
-    IF EXISTS (SELECT 1 FROM dbo.TRANGTHAITHI
-        WHERE MASV = @MASV AND MAMH = @MAMH AND LAN = @LAN AND HANKETTHUC <= SYSUTCDATETIME())
+    IF @HanKetThuc <= SYSUTCDATETIME()
         EXEC dbo.SP_NopBaiThi @MASV, @MAMH, @LAN;
     ELSE
         EXEC dbo.SP_DocBaiThi @MASV, @MAMH, @LAN;

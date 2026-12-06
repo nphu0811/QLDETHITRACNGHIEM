@@ -1,5 +1,7 @@
 package quanly;
 
+import Helper.GiaoDienBang;
+
 import java.util.List;
 import java.util.Objects;
 import javax.swing.DefaultComboBoxModel;
@@ -29,6 +31,9 @@ public class NhapBoDe extends javax.swing.JFrame {
 
     public NhapBoDe(sessionGiaoVien nguoiDung) {
         initComponents();
+
+        GiaoDienBang.apDung(tblBoDe, scrTblBoDe,
+                new int[]{76, 116, 92, 320, 148, 148, 148, 148, 100, 100}, new int[]{0, 1, 2, 8, 9}, 3, 4, 5, 6, 7);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
@@ -493,7 +498,8 @@ public class NhapBoDe extends javax.swing.JFrame {
         scrTblBoDe = new javax.swing.JScrollPane();
         tblBoDe = new javax.swing.JTable();
         tblBoDe.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        tblBoDe.setRowHeight(28);
+        tblBoDe.setRowHeight(44);
+        tblBoDe.setShowVerticalLines(false);
         tblBoDe.setAutoCreateRowSorter(true);
         tblBoDe.setFillsViewportHeight(true);
         tblBoDe.setModel(new javax.swing.table.DefaultTableModel(new Object[][] {}, new String[] {"Câu số", "Môn học", "Trình độ", "Nội dung", "A", "B", "C", "D", "Đáp án", "Mã GV"}) {
@@ -610,7 +616,7 @@ public class NhapBoDe extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlNoiDung, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(16, 16, 16)));
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("PTIT | BỘ ĐỀ TRẮC NGHIỆM");
