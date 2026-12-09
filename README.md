@@ -2,16 +2,44 @@
 
 Ứng dụng Java Swing, JDK 21, Maven và SQL Server. Điểm vào chương trình là `dangNhapdangKy.DangNhap`; có thể mở project bằng NetBeans và chọn Run Project.
 
+## Tìm và đọc mã xử lý
+
+Trong các form Java, phần viết tay được xếp theo thứ tự: **khởi tạo → xử lý nút bấm/chọn dòng → các bước xử lý dữ liệu → mã giao diện NetBeans**. Có thể tìm `btnGhiActionPerformed`, `btnNopBaiActionPerformed` hoặc các nhãn nhóm trong file để đến đúng chức năng. Phần `initComponents()` và khai báo thành phần ở cuối file vẫn đi cùng `.form` để chỉnh bố cục trong NetBeans.
+
+| Muốn đọc chức năng | Bắt đầu ở đâu |
+|---|---|
+| Thêm/sửa/xóa/phục hồi môn học | `quanly/NhapMonHoc.java`: các event handler gọi thẳng `QuanLyDAO.themMonHoc`, `capNhatMonHoc`, `xoaMonHoc`, `phucHoiMonHoc` |
+| Các dòng đang thêm/sửa nhưng chưa ghi SQL | `quanly/ChinhSuaBang.java`: `xuLyNutThem`, `xuLyNutHieuChinh`, `layCacDongCanGhi`, `phucHoiThayDoiChuaGhi` |
+| SP và tham số của từng bảng quản lý | `connectionSQLServer/QuanLyDAO.java`: gom theo môn học, lớp, sinh viên, giáo viên, bộ đề và ca thi |
+| Chọn ca thi và điền bộ lọc | `thi/ChonCaThi.java`: `taiDanhSachCaThiTheoBoLoc`, `hienThiCaThiDangChonLenBoLoc` |
+| Lưu đáp án, vị trí câu, thời gian và nộp bài | `thi/LamBaiThi.java`: `luuDapAnDuocChon`, `luuViTriCauDangXem`, `dongBoThoiGianVoiSQL`, `nopBaiVaMoKetQua` |
+| SP mở/lưu/nộp/xem bài | `connectionSQLServer/ThiDAO.java`: tên hàm ghi đầy đủ chức năng |
+| In bảng điểm | `baocao/BangDiemMonHoc.java`: nút In gọi lần lượt tìm ngày thi, tạo tham số, tạo bản in và mở cửa sổ xem |
+| Thông tin đăng nhập và mở kết nối | `session/PhienGiaoVien.java`, `session/PhienSinhVien.java`, `connectionSQLServer/KetNoiSQL.java` |
+
+`ChinhSuaBang` chỉ giữ thay đổi trên giao diện. Form kiểm tra, xác nhận rồi gọi DAO; chỉ khi DAO thành công mới xóa trạng thái chờ và tải lại danh sách. Phục hồi khi đang nhập sẽ hoàn tác thay đổi chưa ghi; phục hồi ở chế độ xem gọi SP hiện có. `I/U/D/R` lần lượt là thêm/sửa/xóa/phục hồi, chỉ được chọn bên trong DAO.
+
+Các lớp dữ liệu như `LopHoc`, `SinhVien`, `GiaoVien`, `CaThiQuanLy` và `DiemMonHoc` có trường mang tên nghiệp vụ. Với Java `record`, đọc trường bằng `caThi.maLop()` hoặc `caThi.lanThi()`. `tuDongBang` và `thanhDongBang` là chỗ đổi giữa đối tượng và các cột của `JTable`. Thời gian trong `BaiThi` có hậu tố `Millis`; `CaThi.getThoiLuongPhut()` trả thời lượng theo phút, chỉ số câu Java bắt đầu từ 0.
+
+Kiểm tra biên dịch, các cặp `.form`, khởi tạo đủ 18 màn hình, trạng thái chỉnh sửa Swing và tham số DAO bằng JDBC giả, không kết nối hoặc thay đổi database/SP:
+
+```powershell
+powershell -File tools/verify_readability.ps1
+```
+
 ## Database và thứ tự chạy SQL
 
 - **Database đã có schema tách bảng:** sao lưu rồi chạy `sql/migrations/20261204-tiep-tuc-bai-thi-qua-ngay.sql` trên database cần nâng cấp. File không có `USE` cố định, có thể chạy lại.
 - **Schema cũ chưa có `THOIGIANDATHI_MS`:** chạy `sql/migrations/20261204-dong-bo-bai-thi.sql` trước, rồi chạy bản `20261204-tiep-tuc-bai-thi-qua-ngay.sql`. Bản đầu là bước chuyển đổi lịch sử; không chạy lại riêng sau bản qua ngày vì nó khôi phục quy tắc cũ.
+- **Dọn SP cũ:** sau các bước nâng cấp trên, chạy `sql/migrations/20261209-xoa-sp-tai-khoan-giao-vien-cu.sql` để xóa `SP_LayTaiKhoanGiaoVien` không còn được gọi. Ứng dụng dùng `SP_LayTatCaGiaoVienTaiKhoan`; bản SQL cài mới cũng đã bỏ SP cũ.
 - **Cài mới:** chạy `sql/THITRACNGHIEM-full.sql` bằng tài khoản quản trị SQL Server. Đây là bản xuất schema, dữ liệu và SP đang chạy sau nâng cấp; script dừng nếu database đã tồn tại.
 - Bản `THITRACNGHIEM-full.sql` chỉ giữ ở máy local, được loại khỏi Git vì chứa hash mật khẩu và khóa riêng certificate. Repository có các migration; khi clone sang máy khác cần bản database ban đầu hoặc bản xuất được chuyển riêng.
 - Các migration trước `20261204` là lịch sử, không chạy lại sau bản mới. Không dùng fixture hoặc seed kiểm thử trên database ứng dụng.
 - Chức năng phục hồi trên một server mới còn cần helper và quyền ở `master`/`msdb` trong `sql/migrations/20261110-sao-luu-phuc-hoi.sql`.
 
 DB local đã được nâng cấp ngày 04/12/2026. Bản sao trước lần đổi cách tính thời gian: `C:\SQLBackup\THITRACNGHIEM-before-elapsed-20261204-093349.bak`. Source trước lần này ở `.codex-backups/thoi-gian-da-thi-20261204-093349`. Bản sao trước lần đồng bộ bốn vấn đề vẫn được giữ tại `C:\SQLBackup\THITRACNGHIEM-before-20261204-002139.bak`.
+
+Ngày 09/12/2026 đã xóa SP cũ nêu trên khỏi DB local; database còn 51 SP, gồm cả các SP hỗ trợ Database Diagrams. Các SP ứng dụng đang gọi được giữ nguyên.
 
 ## Bốn thay đổi đã đồng bộ
 

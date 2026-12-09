@@ -1,27 +1,27 @@
 package taikhoan;
 
-import java.util.List;
-import java.util.Objects;
-import javax.swing.DefaultComboBoxModel;
 import connectionSQLServer.QuanLyDAO;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
-
-import session.sessionGiaoVien;
+import models.TaiKhoanGiaoVien;
+import session.PhienGiaoVien;
 
 /**
- * Giao diện TaoTaiKhoan. Nghiệp vụ sẽ được bổ sung trong các event handler.
+ * Tạo, xem và xóa tài khoản SQL của giáo viên.
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class TaoTaiKhoan extends javax.swing.JFrame {
-    private final sessionGiaoVien nguoiDung;
+    private final PhienGiaoVien nguoiDung;
 
     public TaoTaiKhoan() {
         this(null);
     }
 
-    public TaoTaiKhoan(sessionGiaoVien nguoiDung) {
+    public TaoTaiKhoan(PhienGiaoVien nguoiDung) {
         initComponents();
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
@@ -29,41 +29,106 @@ public class TaoTaiKhoan extends javax.swing.JFrame {
         txtLogin.setDisabledTextColor(txtLogin.getForeground());
 
         capNhatThongTinTaiKhoan();
-        if (nguoiDung != null && nguoiDung.coKetNoi()) taiGiaoVien("");
+        if (nguoiDung != null && nguoiDung.coThongTinDangNhap()) {
+            taiDanhSachTaiKhoanGiaoVien("");
+        }
     }
 
-    private void taiGiaoVien(String maCanChon) {
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnTaoTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaoTaiKhoanActionPerformed
+        char[] matKhau = txtMatKhau.getPassword();
+        char[] xacNhan = txtXacNhanMatKhau.getPassword();
         try {
-            List<Object[]> duLieu = QuanLyDAO.layTatCaGiaoVienTaiKhoan(nguoiDung);
-            DefaultComboBoxModel<LuaChon> model = new DefaultComboBoxModel<>();
-            LuaChon mucCanChon = new LuaChon("", "Chọn giáo viên", null);
-            model.addElement(mucCanChon);
-            for (Object[] dong : duLieu) {
-                String ma = Objects.toString(dong[0], "");
-                String ten = Objects.toString(dong[1], "");
-                LuaChon muc = new LuaChon(ma, ten.isEmpty() ? ma : ma + " - " + ten, (byte[]) dong[2]);
-                model.addElement(muc);
-                if (ma.equalsIgnoreCase(maCanChon)) mucCanChon = muc;
+            if (!(cboGiaoVien.getSelectedItem() instanceof TaiKhoanGiaoVien muc) || muc.maGV().isEmpty()) {
+                throw new IllegalArgumentException("Vui lòng chọn giáo viên.");
             }
-            model.setSelectedItem(mucCanChon);
-            cboGiaoVien.setModel(model);
+            if (muc.sidTaiKhoan() != null) {
+                throw new IllegalArgumentException("Giáo viên đã có tài khoản.");
+            }
+            String login = txtLogin.getText().strip();
+            if (login.isEmpty() || login.length() > 128) {
+                txtLogin.requestFocusInWindow();
+                throw new IllegalArgumentException("Tên đăng nhập phải có từ 1 đến 128 ký tự.");
+            }
+            if (matKhau.length == 0 || matKhau.length > 128) {
+                throw new IllegalArgumentException("Mật khẩu phải có từ 1 đến 128 ký tự.");
+            }
+            if (!Arrays.equals(matKhau, xacNhan)) {
+                throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
+            }
+            QuanLyDAO.taoTaiKhoan(nguoiDung, muc.maGV(), login, new String(matKhau));
+            cboGiaoVien.setSelectedIndex(0);
+            taiDanhSachTaiKhoanGiaoVien(muc.maGV());
+            JOptionPane.showMessageDialog(pnlNoiDung, "Đã tạo tài khoản giáo viên.");
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(pnlNoiDung, e.getMessage());
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(pnlNoiDung,
+                    "Tạo tài khoản thất bại. Kiểm tra tên đăng nhập, chính sách mật khẩu và quyền SQL. Mã lỗi: "
+                    + e.getErrorCode());
+        } finally {
+            Arrays.fill(matKhau, '\0');
+            Arrays.fill(xacNhan, '\0');
+        }
+    }//GEN-LAST:event_btnTaoTaiKhoanActionPerformed
+
+    private void cboGiaoVienActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboGiaoVienActionPerformed
+        capNhatThongTinTaiKhoan();
+    }//GEN-LAST:event_cboGiaoVienActionPerformed
+
+    private void btnXoaTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaTaiKhoanActionPerformed
+        if (!(cboGiaoVien.getSelectedItem() instanceof TaiKhoanGiaoVien muc) || muc.sidTaiKhoan() == null) {
+            return;
+        }
+        if (laTaiKhoanDangDangNhap(muc)) {
+            JOptionPane.showMessageDialog(pnlNoiDung,
+                    "Không thể xóa tài khoản đang đăng nhập.", "Thông báo", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung,
+                "Xóa tài khoản của " + muc + "?", "Xóa tài khoản", JOptionPane.YES_NO_OPTION);
+        if (xacNhan != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            QuanLyDAO.xoaTaiKhoan(nguoiDung, muc.maGV(), muc.sidTaiKhoan());
+            cboGiaoVien.setSelectedIndex(0);
+            taiDanhSachTaiKhoanGiaoVien(muc.maGV());
+            JOptionPane.showMessageDialog(pnlNoiDung, "Đã xóa tài khoản giáo viên.");
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+    }//GEN-LAST:event_btnXoaTaiKhoanActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
+    private void taiDanhSachTaiKhoanGiaoVien(String maCanChon) {
+        try {
+            List<TaiKhoanGiaoVien> cacGiaoVien = QuanLyDAO.layTatCaGiaoVienTaiKhoan(nguoiDung);
+            DefaultComboBoxModel<TaiKhoanGiaoVien> danhSachLuaChon = new DefaultComboBoxModel<>();
+            TaiKhoanGiaoVien giaoVienCanChon = new TaiKhoanGiaoVien("", "Chọn giáo viên", null);
+            danhSachLuaChon.addElement(giaoVienCanChon);
+            for (TaiKhoanGiaoVien giaoVien : cacGiaoVien) {
+                danhSachLuaChon.addElement(giaoVien);
+                if (giaoVien.maGV().equalsIgnoreCase(maCanChon)) {
+                    giaoVienCanChon = giaoVien;
+                }
+            }
+            danhSachLuaChon.setSelectedItem(giaoVienCanChon);
+            cboGiaoVien.setModel(danhSachLuaChon);
             capNhatThongTinTaiKhoan();
         } catch (SQLException e) {
             baoLoi(e);
         }
     }
 
-    private record LuaChon(String ma, String ten, byte[] sidTaiKhoan) {
-        @Override
-        public String toString() {
-            return ten;
-        }
-    }
-
     private void capNhatThongTinTaiKhoan() {
-        boolean daDangNhap = nguoiDung != null && nguoiDung.coKetNoi();
-        LuaChon muc = cboGiaoVien.getSelectedItem() instanceof LuaChon luaChon ? luaChon : null;
-        boolean daChon = muc != null && !muc.ma().isEmpty();
+        boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
+        TaiKhoanGiaoVien muc = cboGiaoVien.getSelectedItem() instanceof TaiKhoanGiaoVien luaChon ? luaChon : null;
+        boolean daChon = muc != null && !muc.maGV().isEmpty();
         boolean daCoTaiKhoan = daChon && muc.sidTaiKhoan() != null;
         boolean choNhap = daDangNhap && daChon && !daCoTaiKhoan;
         btnTaoTaiKhoan.setEnabled(choNhap);
@@ -83,10 +148,12 @@ public class TaoTaiKhoan extends javax.swing.JFrame {
         }
     }
 
-    private boolean laTaiKhoanDangDangNhap(LuaChon muc) {
-        if (nguoiDung == null) return false;
+    private boolean laTaiKhoanDangDangNhap(TaiKhoanGiaoVien muc) {
+        if (nguoiDung == null) {
+            return false;
+        }
         String maDangNhap = Objects.toString(nguoiDung.getMaGV(), "").strip();
-        if (!maDangNhap.isEmpty() && maDangNhap.equalsIgnoreCase(muc.ma().strip())) {
+        if (!maDangNhap.isEmpty() && maDangNhap.equalsIgnoreCase(muc.maGV().strip())) {
             return true;
         }
         String loginDangNhap = Objects.toString(nguoiDung.getTenDangNhap(), "").strip();
@@ -103,6 +170,22 @@ public class TaoTaiKhoan extends javax.swing.JFrame {
         };
         JOptionPane.showMessageDialog(pnlNoiDung, noiDung, "Thông báo", JOptionPane.ERROR_MESSAGE);
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(TaoTaiKhoan.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new TaoTaiKhoan().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -311,79 +394,6 @@ public class TaoTaiKhoan extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnTaoTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaoTaiKhoanActionPerformed
-        char[] matKhau = txtMatKhau.getPassword();
-        char[] xacNhan = txtXacNhanMatKhau.getPassword();
-        try {
-            if (!(cboGiaoVien.getSelectedItem() instanceof LuaChon muc) || muc.ma().isEmpty()) {
-                throw new IllegalArgumentException("Vui lòng chọn giáo viên.");
-            }
-            if (muc.sidTaiKhoan() != null) throw new IllegalArgumentException("Giáo viên đã có tài khoản.");
-            String login = txtLogin.getText().strip();
-            if (login.isEmpty() || login.length() > 128) {
-                txtLogin.requestFocusInWindow();
-                throw new IllegalArgumentException("Tên đăng nhập phải có từ 1 đến 128 ký tự.");
-            }
-            if (matKhau.length == 0 || matKhau.length > 128) {
-                throw new IllegalArgumentException("Mật khẩu phải có từ 1 đến 128 ký tự.");
-            }
-            if (!Arrays.equals(matKhau, xacNhan)) throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
-            QuanLyDAO.taoTaiKhoan(nguoiDung, muc.ma(), login, new String(matKhau));
-            cboGiaoVien.setSelectedIndex(0);
-            taiGiaoVien(muc.ma());
-            JOptionPane.showMessageDialog(pnlNoiDung, "Đã tạo tài khoản giáo viên.");
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(pnlNoiDung, e.getMessage());
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(pnlNoiDung,
-                    "Tạo tài khoản thất bại. Kiểm tra tên đăng nhập, chính sách mật khẩu và quyền SQL. Mã lỗi: "
-                    + e.getErrorCode());
-        } finally {
-            Arrays.fill(matKhau, '\0');
-            Arrays.fill(xacNhan, '\0');
-        }
-    }//GEN-LAST:event_btnTaoTaiKhoanActionPerformed
-
-    private void cboGiaoVienActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboGiaoVienActionPerformed
-        capNhatThongTinTaiKhoan();
-    }//GEN-LAST:event_cboGiaoVienActionPerformed
-
-    private void btnXoaTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaTaiKhoanActionPerformed
-        if (!(cboGiaoVien.getSelectedItem() instanceof LuaChon muc) || muc.sidTaiKhoan() == null) return;
-        if (laTaiKhoanDangDangNhap(muc)) {
-            JOptionPane.showMessageDialog(pnlNoiDung,
-                    "Không thể xóa tài khoản đang đăng nhập.", "Thông báo", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung,
-                "Xóa tài khoản của " + muc + "?", "Xóa tài khoản", JOptionPane.YES_NO_OPTION);
-        if (xacNhan != JOptionPane.YES_OPTION) return;
-
-        try {
-            QuanLyDAO.xoaTaiKhoan(nguoiDung, muc.ma(), muc.sidTaiKhoan());
-            cboGiaoVien.setSelectedIndex(0);
-            taiGiaoVien(muc.ma());
-            JOptionPane.showMessageDialog(pnlNoiDung, "Đã xóa tài khoản giáo viên.");
-        } catch (SQLException e) {
-            baoLoi(e);
-        }
-    }//GEN-LAST:event_btnXoaTaiKhoanActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(TaoTaiKhoan.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new TaoTaiKhoan().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnXoaTaiKhoan;

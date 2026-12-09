@@ -1,12 +1,12 @@
 package baocao;
 
-import session.sessionSinhVien;
-import models.BaiThi;
-import models.CauHoi;
 import connectionSQLServer.ThiDAO;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
+import models.BaiThi;
+import models.CauHoi;
+import session.PhienSinhVien;
 import trangchu.TrangChuSV;
 
 /**
@@ -14,25 +14,25 @@ import trangchu.TrangChuSV;
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class XemKetQua extends javax.swing.JFrame {
-    private final sessionSinhVien nguoiDung;
-    private final boolean veBangDiem;
+    private final PhienSinhVien nguoiDung;
+    private final boolean quayLaiBangDiemSinhVien;
 
     public XemKetQua() {
         this(null);
     }
 
-    public XemKetQua(sessionSinhVien nguoiDung) {
+    public XemKetQua(PhienSinhVien nguoiDung) {
         this(nguoiDung, null);
     }
 
-    public XemKetQua(sessionSinhVien nguoiDung, BaiThi baiThi) {
+    public XemKetQua(PhienSinhVien nguoiDung, BaiThi baiThi) {
         this(nguoiDung, baiThi, false);
     }
 
-    public XemKetQua(sessionSinhVien nguoiDung, BaiThi baiThi, boolean veBangDiem) {
+    public XemKetQua(PhienSinhVien nguoiDung, BaiThi baiThi, boolean quayLaiBangDiemSinhVien) {
         initComponents();
         this.nguoiDung = nguoiDung;
-        this.veBangDiem = veBangDiem;
+        this.quayLaiBangDiemSinhVien = quayLaiBangDiemSinhVien;
         dinhDangBangChiTiet();
         // Đây là màn hình chi tiết, không cho nhập thông tin của người khác.
         txtLogin.setEditable(false);
@@ -60,21 +60,37 @@ public class XemKetQua extends javax.swing.JFrame {
         java.awt.Rectangle manHinh = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         setSize(Math.min(1400, manHinh.width - 48), Math.min(850, manHinh.height - 48));
         setLocationRelativeTo(null);
-        if (baiThi != null) hienThiBai(baiThi);
-        else if (coSinhVien) taiBaiGanNhat();
+        if (baiThi != null) {
+            hienThiChiTietBaiThi(baiThi);
+        } else if (coSinhVien) {
+            taiBaiThiDaNopGanNhat();
+        }
     }
 
-    private void hienThiBai(BaiThi baiThi) {
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
+        if (quayLaiBangDiemSinhVien) {
+            new BangDiemSinhVien(nguoiDung).setVisible(true);
+        } else {
+            new TrangChuSV(nguoiDung).setVisible(true);
+        }
+        dispose();
+    }//GEN-LAST:event_btnTroVeActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
+    private void hienThiChiTietBaiThi(BaiThi baiThi) {
         txtMonHoc.setText(baiThi.caThi.getTenMH());
-        txtNgayThi.setText(baiThi.caThi.getNgaythi());
-        txtLanThi.setText(String.valueOf(baiThi.caThi.getLan()));
+        txtNgayThi.setText(baiThi.caThi.getNgayThi());
+        txtLanThi.setText(String.valueOf(baiThi.caThi.getLanThi()));
         txtTrinhDo.setText(baiThi.caThi.getTrinhDo());
         txtDiem.setText(String.format(java.util.Locale.US, "%.2f", baiThi.diem));
         txtSoCauDung.setText(String.valueOf(baiThi.soCauDung));
-        txtTongSoCau.setText(String.valueOf(baiThi.cauHoi.size()));
+        txtTongSoCau.setText(String.valueOf(baiThi.danhSachCauHoi.size()));
         DefaultTableModel model = (DefaultTableModel) tblChiTietBaiThi.getModel();
         model.setRowCount(0);
-        for (CauHoi cau : baiThi.cauHoi) {
+        for (CauHoi cau : baiThi.danhSachCauHoi) {
             model.addRow(new Object[]{cau.getThuTu(), cau.getMaCauHoi(), cau.getNoiDung(),
                 cau.getNoiDungA(), cau.getNoiDungB(), cau.getNoiDungC(), cau.getNoiDungD(),
                 cau.getCauTraLoi().isEmpty() ? "Chưa chọn" : cau.getCauTraLoi(), cau.getDapAn()});
@@ -85,18 +101,20 @@ public class XemKetQua extends javax.swing.JFrame {
         new BangChiTietBaiThi(tblChiTietBaiThi, scrTblChiTietBaiThi);
     }
 
-    private void taiBaiGanNhat() {
+    private void taiBaiThiDaNopGanNhat() {
         new SwingWorker<BaiThi, Void>() {
             @Override
             protected BaiThi doInBackground() throws java.sql.SQLException {
-                return ThiDAO.xem(nguoiDung);
+                return ThiDAO.xemBaiThiDaNop(nguoiDung);
             }
 
             @Override
             protected void done() {
-                if (!isDisplayable()) return;
+                if (!isDisplayable()) {
+                    return;
+                }
                 try {
-                    hienThiBai(get());
+                    hienThiChiTietBaiThi(get());
                 } catch (Exception e) {
                     Throwable loi = e.getCause() == null ? e : e.getCause();
                     JOptionPane.showMessageDialog(XemKetQua.this, loi.getMessage());
@@ -104,6 +122,22 @@ public class XemKetQua extends javax.swing.JFrame {
             }
         }.execute();
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(XemKetQua.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new XemKetQua().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -508,29 +542,6 @@ public class XemKetQua extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
-        if (veBangDiem) {
-            new BangDiemSinhVien(nguoiDung).setVisible(true);
-        } else {
-            new TrangChuSV(nguoiDung).setVisible(true);
-        }
-        dispose();
-    }//GEN-LAST:event_btnTroVeActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(XemKetQua.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new XemKetQua().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnTroVe;

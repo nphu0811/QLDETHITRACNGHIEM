@@ -7,20 +7,20 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
 public final class DateHelper {
-    private static final DateTimeFormatter DINH_DANG = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+    private static final DateTimeFormatter DINH_DANG_NGAY_VIET_NAM = DateTimeFormatter.ofPattern("dd/MM/uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
 
     private DateHelper() {
     }
 
     public static String dinhDang(Date ngay) {
-        return ngay == null ? "" : ngay.toLocalDate().format(DINH_DANG);
+        return ngay == null ? "" : ngay.toLocalDate().format(DINH_DANG_NGAY_VIET_NAM);
     }
 
-    public static Date docNgay(String chuoi) {
+    public static Date chuyenChuoiThanhNgay(String chuoi) {
         try {
             if (chuoi != null && chuoi.length() == 10) {
-                LocalDate ngay = LocalDate.parse(chuoi, DINH_DANG);
+                LocalDate ngay = LocalDate.parse(chuoi, DINH_DANG_NGAY_VIET_NAM);
                 if (ngay.getYear() >= 1) {
                     return Date.valueOf(ngay);
                 }

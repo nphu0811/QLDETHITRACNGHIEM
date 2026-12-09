@@ -4,8 +4,7 @@ import connectionSQLServer.QuanLyDAO;
 import java.sql.SQLException;
 import java.util.Arrays;
 import javax.swing.JOptionPane;
-
-import session.sessionGiaoVien;
+import session.PhienGiaoVien;
 import trangchu.TrangChuGV;
 
 /**
@@ -13,24 +12,74 @@ import trangchu.TrangChuGV;
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class DoiMatKhau extends javax.swing.JFrame {
-    private final sessionGiaoVien nguoiDung;
+    private final PhienGiaoVien nguoiDung;
 
     public DoiMatKhau() {
         this(null);
     }
 
-    public DoiMatKhau(sessionGiaoVien nguoiDung) {
+    public DoiMatKhau(PhienGiaoVien nguoiDung) {
         initComponents();
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
 
-        boolean daDangNhap = nguoiDung != null && nguoiDung.coKetNoi();
+        boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
         btnDoiMatKhau.setEnabled(daDangNhap);
         if (daDangNhap) {
             cboGiaoVien.addItem(nguoiDung.getTenDangNhap());
         }
     }
+
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnDoiMatKhauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDoiMatKhauActionPerformed
+        char[] matKhau = txtMatKhauMoi.getPassword();
+        char[] xacNhan = txtXacNhanMatKhau.getPassword();
+        try {
+            if (matKhau.length == 0 || matKhau.length > 128) {
+                throw new IllegalArgumentException("Mật khẩu phải có từ 1 đến 128 ký tự.");
+            }
+            if (!Arrays.equals(matKhau, xacNhan)) {
+                throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
+            }
+            QuanLyDAO.doiMatKhau(nguoiDung, new String(matKhau));
+            txtMatKhauMoi.setText("");
+            txtXacNhanMatKhau.setText("");
+            JOptionPane.showMessageDialog(pnlNoiDung, "Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
+            TrangChuGV.dangXuatTu(this);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(pnlNoiDung, e.getMessage());
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(pnlNoiDung,
+                    "Đổi mật khẩu thất bại. Kiểm tra chính sách mật khẩu và quyền SQL. Mã lỗi: " + e.getErrorCode());
+        } finally {
+            Arrays.fill(matKhau, '\0');
+            Arrays.fill(xacNhan, '\0');
+        }
+    }//GEN-LAST:event_btnDoiMatKhauActionPerformed
+
+    private void btnHuyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHuyActionPerformed
+        TrangChuGV.veTrangChuTu(this, nguoiDung);
+    }//GEN-LAST:event_btnHuyActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(DoiMatKhau.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new DoiMatKhau().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -194,48 +243,6 @@ public class DoiMatKhau extends javax.swing.JFrame {
         setIconImage(new javax.swing.ImageIcon(getClass().getResource("/ptit-logo.png")).getImage());
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnDoiMatKhauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDoiMatKhauActionPerformed
-        char[] matKhau = txtMatKhauMoi.getPassword();
-        char[] xacNhan = txtXacNhanMatKhau.getPassword();
-        try {
-            if (matKhau.length == 0 || matKhau.length > 128) {
-                throw new IllegalArgumentException("Mật khẩu phải có từ 1 đến 128 ký tự.");
-            }
-            if (!Arrays.equals(matKhau, xacNhan)) throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
-            QuanLyDAO.doiMatKhau(nguoiDung, new String(matKhau));
-            txtMatKhauMoi.setText("");
-            txtXacNhanMatKhau.setText("");
-            JOptionPane.showMessageDialog(pnlNoiDung, "Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
-            TrangChuGV.dangXuatTu(this);
-        } catch (IllegalArgumentException e) {
-            JOptionPane.showMessageDialog(pnlNoiDung, e.getMessage());
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(pnlNoiDung,
-                    "Đổi mật khẩu thất bại. Kiểm tra chính sách mật khẩu và quyền SQL. Mã lỗi: " + e.getErrorCode());
-        } finally {
-            Arrays.fill(matKhau, '\0');
-            Arrays.fill(xacNhan, '\0');
-        }
-    }//GEN-LAST:event_btnDoiMatKhauActionPerformed
-
-    private void btnHuyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHuyActionPerformed
-        TrangChuGV.veTrangChuTu(this, nguoiDung);
-    }//GEN-LAST:event_btnHuyActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(DoiMatKhau.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new DoiMatKhau().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel pnlNoiDung;

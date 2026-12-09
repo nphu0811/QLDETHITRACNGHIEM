@@ -27,8 +27,8 @@ import javax.swing.UIManager;
 import models.BaiThi;
 import models.CaThi;
 import models.MonHoc;
-import session.sessionGiaoVien;
-import session.sessionSinhVien;
+import session.PhienGiaoVien;
+import session.PhienSinhVien;
 import thi.ChonCaThi;
 import thi.LamBaiThi;
 
@@ -70,7 +70,7 @@ public class VerifyBonVanDe {
         throw new AssertionError(message);
     }
 
-    static CaThi caThi() { CaThi c = new CaThi(); c.setMaMH("VFY01"); c.setLan(1); return c; }
+    static CaThi caThi() { CaThi c = new CaThi(); c.setMaMH("VFY01"); c.setLanThi(1); return c; }
 
     static void clear(String id) throws Exception {
         admin("DELETE dbo.CT_TRANGTHAITHI WHERE MASV=N'" + id + "'; DELETE dbo.TRANGTHAITHI WHERE MASV=N'" + id
@@ -79,56 +79,56 @@ public class VerifyBonVanDe {
 
     static void testDaoAndConcurrentSubmit() throws Exception {
         clear("VFY00005");
-        sessionSinhVien sv = ThiDAO.dangNhap("VFY00005");
+        PhienSinhVien sv = ThiDAO.dangNhap("VFY00005");
         check(sv != null && "VFY_THI".equals(sv.getMaLop()), "SV login/session phải dùng database kiểm thử");
-        BaiThi b = ThiDAO.mo(sv, caThi());
-        check(b.cauHoi.size() == 10 && b.daThiMillis == 0, "Bài mới đủ câu và chưa tính thời gian");
-        check(b.cauHoi.stream().allMatch(c -> c.getDapAn() == null), "Không được trả đáp án đúng trước khi nộp");
-        List<String> ids = b.cauHoi.stream().map(c -> c.getMaCauHoi()).toList();
-        ThiDAO.luu(sv, b.caThi, 2, "A", 600000);
-        ThiDAO.tamDung(sv, b.caThi, 600000);
+        BaiThi b = ThiDAO.moBaiThi(sv, caThi());
+        check(b.danhSachCauHoi.size() == 10 && b.thoiGianDaThiMillis == 0, "Bài mới đủ câu và chưa tính thời gian");
+        check(b.danhSachCauHoi.stream().allMatch(c -> c.getDapAn() == null), "Không được trả đáp án đúng trước khi nộp");
+        List<String> ids = b.danhSachCauHoi.stream().map(c -> c.getMaCauHoi()).toList();
+        ThiDAO.luuTienDoThi(sv, b.caThi, 2, "A", 600000);
+        ThiDAO.tamDungBaiThi(sv, b.caThi, 600000);
         long daThi = Long.parseLong(admin("SELECT THOIGIANDATHI_MS FROM dbo.TRANGTHAITHI WHERE MASV=N'VFY00005';"));
         admin("UPDATE dbo.TRANGTHAITHI SET NGAYTHI=DATEADD(day,-3,CONVERT(date,DATEADD(hour,7,SYSUTCDATETIME()))) WHERE MASV=N'VFY00005';");
-        BaiThi tiep = ThiDAO.mo(sv, caThi());
-        check(tiep.cauHoi.stream().map(c -> c.getMaCauHoi()).toList().equals(ids), "Mở lại không đổi đề/thứ tự");
-        check(!tiep.daNop && tiep.daThiMillis == 600000 && tiep.conLaiMillis == 1200000,
+        BaiThi tiep = ThiDAO.moBaiThi(sv, caThi());
+        check(tiep.danhSachCauHoi.stream().map(c -> c.getMaCauHoi()).toList().equals(ids), "Mở lại không đổi đề/thứ tự");
+        check(!tiep.daNop && tiep.thoiGianDaThiMillis == 600000 && tiep.thoiGianConLaiMillis == 1200000,
                 "Qua ba ngày vẫn còn đúng 20 phút, không tự nộp");
-        check("A".equals(tiep.cauHoi.get(2).getCauTraLoi()) && tiep.viTriCau == 2, "Giữ lựa chọn và câu đang xem");
+        check("A".equals(tiep.danhSachCauHoi.get(2).getCauTraLoi()) && tiep.chiSoCauDangXem == 2, "Giữ lựa chọn và câu đang xem");
         check(Long.parseLong(admin("SELECT THOIGIANDATHI_MS FROM dbo.TRANGTHAITHI WHERE MASV=N'VFY00005';")) == daThi,
                 "Không cộng thời gian máy sập");
         try {
-            ThiDAO.luu(sv, b.caThi, 0, "B", 599999);
+            ThiDAO.luuTienDoThi(sv, b.caThi, 0, "B", 599999);
             throw new AssertionError("Thời gian đã thi bị giảm");
         } catch (SQLException e) { check(e.getErrorCode() == 50008, "Không nhận thời gian thấp hơn đã lưu"); }
         for (long invalid : new long[]{-1, 1800001}) {
             try {
-                ThiDAO.dongBoThoiGian(sv, tiep.caThi, invalid);
+                ThiDAO.dongBoThoiGianThi(sv, tiep.caThi, invalid);
                 throw new AssertionError("Nhận thời gian ngoài thời lượng");
             } catch (SQLException e) { check(e.getErrorCode() == 50005, "Kiểm tra thời gian đầu vào"); }
         }
-        ThiDAO.luu(sv, tiep.caThi, 2, "A", 602000);
-        check(ThiDAO.mo(sv, caThi()).daThiMillis == 602000, "Tiếp tục lưu sau khi qua ngày");
+        ThiDAO.luuTienDoThi(sv, tiep.caThi, 2, "A", 602000);
+        check(ThiDAO.moBaiThi(sv, caThi()).thoiGianDaThiMillis == 602000, "Tiếp tục lưu sau khi qua ngày");
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
-            Future<BaiThi> a = pool.submit(() -> ThiDAO.nop(sv, tiep.caThi, 602000));
-            Future<BaiThi> c = pool.submit(() -> ThiDAO.nop(sv, tiep.caThi, 602000));
+            Future<BaiThi> a = pool.submit(() -> ThiDAO.nopBaiThi(sv, tiep.caThi, 602000));
+            Future<BaiThi> c = pool.submit(() -> ThiDAO.nopBaiThi(sv, tiep.caThi, 602000));
             check(a.get().diem == 1 && c.get().diem == 1, "Hai lần nộp phải trả cùng kết quả");
         } finally { pool.shutdownNow(); }
         check("1".equals(admin("SELECT COUNT(*) FROM dbo.BANGDIEM WHERE MASV=N'VFY00005';")), "Một dòng điểm duy nhất");
         check("0".equals(admin("SELECT COUNT(*) FROM dbo.CT_TRANGTHAITHI WHERE MASV=N'VFY00005';")), "Dọn chi tiết tạm sau nộp");
-        BaiThi xem = ThiDAO.xem(sv, "VFY01", 1);
-        check(xem.daNop && xem.cauHoi.stream().allMatch(c -> c.getNoiDung() != null && "A".equals(c.getDapAn())),
+        BaiThi xem = ThiDAO.xemBaiThiDaNop(sv, "VFY01", 1);
+        check(xem.daNop && xem.danhSachCauHoi.stream().allMatch(c -> c.getNoiDung() != null && "A".equals(c.getDapAn())),
                 "Xem lại JOIN BODE trả đủ nội dung và đáp án");
         System.out.println("PASS JDBC: đăng nhập, ẩn đáp án, tiếp tục qua ba ngày còn đúng 20 phút, kiểm tra thời gian, nộp đồng thời, xem lại.");
     }
 
     static void testChooser() throws Exception {
-        sessionSinhVien sv = ThiDAO.dangNhap("VFY00004");
+        PhienSinhVien sv = ThiDAO.dangNhap("VFY00004");
         ChonCaThi f = edt(() -> { ChonCaThi x = new ChonCaThi(sv); x.addNotify(); x.validate(); return x; });
         try {
             await(() -> ((JTable) field(f, "tblCaThi")).getRowCount() == 3
                     && !((Boolean) field(f, "dangNapMonHoc")), "Không tải được các ca và môn");
-            int tai = edt(() -> (Integer) field(f, "lanTaiCaThi"));
+            int tai = edt(() -> (Integer) field(f, "maLanTaiCaThiMoiNhat"));
             edt(() -> {
                 JTable t = (JTable) field(f, "tblCaThi");
                 t.getRowSorter().toggleSortOrder(1);
@@ -145,12 +145,12 @@ public class VerifyBonVanDe {
                         break;
                     }
                 }
-                check((Integer) field(f, "lanTaiCaThi") == tai && t.getSelectedRow() >= 0,
+                check((Integer) field(f, "maLanTaiCaThiMoiNhat") == tai && t.getSelectedRow() >= 0,
                         "Điền ba ô không được lọc lại hoặc mất dòng chọn");
                 return null;
             });
             Thread.sleep(300);
-            check(edt(() -> (Integer) field(f, "lanTaiCaThi")) == tai, "Sự kiện điền ô không sinh tải SQL muộn");
+            check(edt(() -> (Integer) field(f, "maLanTaiCaThiMoiNhat")) == tai, "Sự kiện điền ô không sinh tải SQL muộn");
             edt(() -> {
                 ((DatePicker) field(f, "lichNgayThi")).clear();
                 ((JComboBox<?>) field(f, "cboLanThi")).setSelectedItem("1");
@@ -172,8 +172,8 @@ public class VerifyBonVanDe {
     }
 
     static void testReview() throws Exception {
-        sessionSinhVien sv = ThiDAO.dangNhap("VFY00005");
-        BaiThi b = ThiDAO.xem(sv, "VFY01", 1);
+        PhienSinhVien sv = ThiDAO.dangNhap("VFY00005");
+        BaiThi b = ThiDAO.xemBaiThiDaNop(sv, "VFY01", 1);
         XemKetQua f = edt(() -> { XemKetQua x = new XemKetQua(sv, b); x.addNotify(); x.validate(); return x; });
         try {
             edt(() -> {
@@ -194,32 +194,32 @@ public class VerifyBonVanDe {
 
     static void testExamHeartbeat() throws Exception {
         clear("VFY00004");
-        sessionSinhVien sv = ThiDAO.dangNhap("VFY00004");
-        BaiThi initial = ThiDAO.mo(sv, caThi());
-        ThiDAO.tamDung(sv, initial.caThi, 600000);
+        PhienSinhVien sv = ThiDAO.dangNhap("VFY00004");
+        BaiThi initial = ThiDAO.moBaiThi(sv, caThi());
+        ThiDAO.tamDungBaiThi(sv, initial.caThi, 600000);
         admin("UPDATE dbo.TRANGTHAITHI SET NGAYTHI=DATEADD(day,-1,CONVERT(date,DATEADD(hour,7,SYSUTCDATETIME()))) WHERE MASV=N'VFY00004';");
         LamBaiThi f = edt(() -> { LamBaiThi x = new LamBaiThi(sv, caThi()); x.addNotify(); x.validate(); return x; });
         try {
             await(() -> field(f, "baiThi") != null, "Form không mở được bài");
-            await(() -> !((Boolean) field(f, "dangDongBo")) && ((AbstractButton) field(f, "rdoA")).isEnabled(), "Form chưa sẵn sàng");
+            await(() -> !((Boolean) field(f, "dangDongBoThoiGian")) && ((AbstractButton) field(f, "rdoA")).isEnabled(), "Form chưa sẵn sàng");
             check(edt(() -> !((BaiThi) field(f, "baiThi")).daNop
-                    && ((BaiThi) field(f, "baiThi")).daThiMillis == 600000
+                    && ((BaiThi) field(f, "baiThi")).thoiGianDaThiMillis == 600000
                     && ((javax.swing.JLabel) field(f, "lblThoiGianConLai")).getText().matches(".*(20:00|19:5[0-9])")),
                     "Form qua ngày tiếp tục từ 20 phút còn lại");
             edt(() -> { ((AbstractButton) field(f, "rdoA")).doClick(); return null; });
-            await(() -> !((Boolean) field(f, "dangLuu")), "Không lưu được lựa chọn");
+            await(() -> !((Boolean) field(f, "dangLuuTienDo")), "Không lưu được lựa chọn");
             Thread.sleep(2400);
             check(Long.parseLong(admin("SELECT THOIGIANDATHI_MS FROM dbo.TRANGTHAITHI WHERE MASV=N'VFY00004';")) >= 601500,
                     "Không trả lời vẫn phải lưu nhịp thời gian");
             capture(f, "target/verify-bon-van-de/lam-bai-thi.png");
             edt(() -> { f.dispose(); return null; });
-            ((ExecutorService) field(f, "hangDoiSQL")).awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS);
+            ((ExecutorService) field(f, "hangDoiLuuTienDoVaNopBai")).awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS);
             long saved = Long.parseLong(admin("SELECT THOIGIANDATHI_MS FROM dbo.TRANGTHAITHI WHERE MASV=N'VFY00004';"));
             Thread.sleep(1100);
-            BaiThi tiep = ThiDAO.mo(sv, caThi());
-            check(1_800_000L - tiep.conLaiMillis == saved && "A".equals(tiep.cauHoi.get(0).getCauTraLoi()),
+            BaiThi tiep = ThiDAO.moBaiThi(sv, caThi());
+            check(1_800_000L - tiep.thoiGianConLaiMillis == saved && "A".equals(tiep.danhSachCauHoi.get(0).getCauTraLoi()),
                     "Đóng/mở form giữ đáp án và không trừ thời gian đóng ứng dụng");
-            ThiDAO.tamDung(sv, tiep.caThi, tiep.daThiMillis);
+            ThiDAO.tamDungBaiThi(sv, tiep.caThi, tiep.thoiGianDaThiMillis);
             System.out.println("PASS Swing làm bài: tiếp tục qua ngày, lưu đáp án, nhịp hai giây khi đang đọc, đóng/mở giữ thời gian.");
         } finally { edt(() -> { f.dispose(); return null; }); }
     }
@@ -232,7 +232,7 @@ public class VerifyBonVanDe {
                 + "EXEC dbo.SP_TaoTaiKhoanQuanLy N'VFYPWD01',N'" + login + "',N'" + cu + "';"
                 + "EXEC dbo.SP_TaoTaiKhoanQuanLy N'VFYPWD02',N'" + khac + "',N'" + cu + "';");
         try {
-            sessionGiaoVien gv = QuanLyDAO.dangNhap(login, cu);
+            PhienGiaoVien gv = QuanLyDAO.dangNhap(login, cu);
             check(gv != null && "VFYPWD01".equals(gv.getMaGV()), "Login SQL khác mã giáo viên");
             try (Connection cn = gv.moKetNoi(); var cs = cn.prepareCall("{call dbo.SP_DoiMatKhauQuanLy(?,?)}")) {
                 cs.setString(1, khac); cs.setString(2, moi);

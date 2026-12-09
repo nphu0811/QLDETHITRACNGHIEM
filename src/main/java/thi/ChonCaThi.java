@@ -1,8 +1,7 @@
 package thi;
 
-import Helper.GiaoDienBang;
-
 import Helper.DateHelper;
+import Helper.GiaoDienBang;
 import com.github.lgooddatepicker.components.DatePickerSettings;
 import connectionSQLServer.ThiDAO;
 import java.awt.Component;
@@ -19,9 +18,9 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
-import models.MonHoc;
-import session.sessionSinhVien;
 import models.CaThi;
+import models.MonHoc;
+import session.PhienSinhVien;
 import trangchu.TrangChuSV;
 
 /**
@@ -31,11 +30,11 @@ import trangchu.TrangChuSV;
 public class ChonCaThi extends javax.swing.JFrame {
 
     private static final ZoneId MUI_GIO_VIET_NAM = ZoneId.of("Asia/Ho_Chi_Minh");
-    private final sessionSinhVien nguoiDung;
+    private final PhienSinhVien nguoiDung;
     private boolean dangNapMonHoc = true;
-    private boolean dangDongBoCaThi;
-    private int lanTaiCaThi;
-    private CaThi cathi;
+    private boolean dangDienBoLocTuDongDangChon;
+    private int maLanTaiCaThiMoiNhat;
+    private CaThi caThi;
 
     private static boolean ngayThiHopLe(LocalDate ngay) {
         return ngay != null && ngay.getYear() <= 9999 && !ngay.isBefore(LocalDate.now(MUI_GIO_VIET_NAM));
@@ -56,8 +55,8 @@ public class ChonCaThi extends javax.swing.JFrame {
         });
     }
 
-    public void loadCaThiTable() {
-        if (nguoiDung == null || dangDongBoCaThi) {
+    public void taiDanhSachCaThiTheoBoLoc() {
+        if (nguoiDung == null || dangDienBoLocTuDongDangChon) {
             return;
         }
 
@@ -81,21 +80,21 @@ public class ChonCaThi extends javax.swing.JFrame {
         }
 
         // Khi tải lại danh sách, bỏ ca đã chọn và chờ dữ liệu mới.
-        int lanTaiHienTai = ++lanTaiCaThi;
+        int maLanTaiDangXuLy = ++maLanTaiCaThiMoiNhat;
         tblCaThi.clearSelection();
-        cathi = null;
+        caThi = null;
         btnBatDauThi.setEnabled(false);
 
-        new SwingWorker<ArrayList<Object[]>, Void>() {
+        new SwingWorker<ArrayList<CaThi>, Void>() {
             @Override
-            protected ArrayList<Object[]> doInBackground() throws SQLException {
+            protected ArrayList<CaThi> doInBackground() throws SQLException {
                 return ThiDAO.layCaThi(nguoiDung, maMH, ngayThi, lanThi);
             }
 
             @Override
             protected void done() {
                 // Chỉ hiện kết quả của bộ lọc mới nhất nếu người dùng đổi liên tiếp.
-                if (!isDisplayable() || lanTaiHienTai != lanTaiCaThi) {
+                if (!isDisplayable() || maLanTaiDangXuLy != maLanTaiCaThiMoiNhat) {
                     return;
                 }
                 DefaultTableModel model = (DefaultTableModel) tblCaThi.getModel();
@@ -103,8 +102,8 @@ public class ChonCaThi extends javax.swing.JFrame {
                 model.setRowCount(0);
                 btnBatDauThi.setEnabled(false);
                 try {
-                    for (Object[] dong : get()) {
-                        model.addRow(dong);
+                    for (CaThi caThi : get()) {
+                        model.addRow(caThi.thanhDongBang());
                     }
                 } catch (ExecutionException e) {
                     JOptionPane.showMessageDialog(ChonCaThi.this,
@@ -116,13 +115,13 @@ public class ChonCaThi extends javax.swing.JFrame {
         }.execute();
     }
 
-    public void loadComboBox() {
+    public void taiDanhSachMonHoc() {
         dangNapMonHoc = true;
         cboMonHoc.removeAllItems();
         cboMonHoc.setEnabled(false);
 
         // Bản xem thử chỉ đọc danh mục môn qua tài khoản SQL dùng chung.
-        sessionSinhVien phienDocMon = nguoiDung != null ? nguoiDung : new sessionSinhVien();
+        PhienSinhVien phienDocMon = nguoiDung != null ? nguoiDung : new PhienSinhVien();
 
         // Tải môn ở nền để form không bị đơ khi chờ SQL.
         new SwingWorker<ArrayList<MonHoc>, Void>() {
@@ -149,7 +148,7 @@ public class ChonCaThi extends javax.swing.JFrame {
                     Thread.currentThread().interrupt();
                 } finally {
                     dangNapMonHoc = false;
-                    dongBoDongDangChon();
+                    hienThiCaThiDangChonLenBoLoc();
                 }
             }
         }.execute();
@@ -159,10 +158,10 @@ public class ChonCaThi extends javax.swing.JFrame {
         this(null);
     }
 
-    public ChonCaThi(sessionSinhVien nguoiDung) {
+    public ChonCaThi(PhienSinhVien nguoiDung) {
         initComponents();
 
-        GiaoDienBang.apDung(tblCaThi, scrTblCaThi,
+        GiaoDienBang.apDungDinhDang(tblCaThi, scrTblCaThi,
                 new int[]{240, 128, 88, 92, 88, 116}, new int[]{1, 2, 3, 4, 5}, 0);
         this.nguoiDung = nguoiDung;
         DatePickerSettings caiDatNgayThi = new DatePickerSettings(Locale.forLanguageTag("vi-VN"));
@@ -170,17 +169,19 @@ public class ChonCaThi extends javax.swing.JFrame {
         caiDatNgayThi.setTranslationClear("Xóa ngày");
         caiDatNgayThi.setTranslationToday("Hôm nay");
         lichNgayThi.setSettings(caiDatNgayThi);
-        caiDatNgayThi.setVetoPolicy(ngay -> dangDongBoCaThi || ngayThiHopLe(ngay));
+        caiDatNgayThi.setVetoPolicy(ngay -> dangDienBoLocTuDongDangChon || ngayThiHopLe(ngay));
         lichNgayThi.getComponentToggleCalendarButton().setText("Lịch");
         lichNgayThi.getComponentToggleCalendarButton().setToolTipText("Chọn ngày thi từ hôm nay trở đi");
         lichNgayThi.addDateChangeListener(e -> {
             LocalDate ngay = e.getNewDate();
             txtNgayThi.setText(DateHelper.dinhDang(ngay == null ? null : Date.valueOf(ngay)));
-            loadCaThiTable();
+            taiDanhSachCaThiTheoBoLoc();
         });
         txtNgayThi.setDisabledTextColor(txtNgayThi.getForeground());
         tblCaThi.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) dongBoDongDangChon();
+            if (!e.getValueIsAdjusting()) {
+                hienThiCaThiDangChonLenBoLoc();
+            }
         });
         hienThiGoiY(cboMonHoc, "Chọn môn thi");
         hienThiGoiY(cboLanThi, "Chọn lần thi");
@@ -192,9 +193,98 @@ public class ChonCaThi extends javax.swing.JFrame {
         }
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
-        loadComboBox();
-        loadCaThiTable();
+        taiDanhSachMonHoc();
+        taiDanhSachCaThiTheoBoLoc();
     }
+
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void cboMonHocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboMonHocActionPerformed
+        if (!dangNapMonHoc) {
+            taiDanhSachCaThiTheoBoLoc();
+        }
+    }//GEN-LAST:event_cboMonHocActionPerformed
+
+    private void cboLanThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboLanThiActionPerformed
+        taiDanhSachCaThiTheoBoLoc();
+    }//GEN-LAST:event_cboLanThiActionPerformed
+
+    private void btnBatDauThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatDauThiActionPerformed
+        int row = tblCaThi.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn ca thi !");
+            return;
+        }
+
+        // Lấy dòng đang chọn, kể cả khi bảng đã được sắp xếp.
+        row = tblCaThi.convertRowIndexToModel(row);
+        DefaultTableModel model = (DefaultTableModel) tblCaThi.getModel();
+        Object[] dongDuocChon = new Object[model.getColumnCount()];
+        for (int cot = 0; cot < dongDuocChon.length; cot++) {
+            dongDuocChon[cot] = model.getValueAt(row, cot);
+        }
+        caThi = CaThi.tuDongBang(dongDuocChon);
+
+        // SQL kiểm tra ngày được bắt đầu; Java chỉ đọc đúng dòng đang chọn.
+        new thi.LamBaiThi(nguoiDung, caThi).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnBatDauThiActionPerformed
+
+    private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
+        new TrangChuSV(nguoiDung).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnTroVeActionPerformed
+
+    private void tblCaThiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCaThiMouseClicked
+        hienThiCaThiDangChonLenBoLoc();
+    }//GEN-LAST:event_tblCaThiMouseClicked
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
+    private void hienThiCaThiDangChonLenBoLoc() {
+        if (dangDienBoLocTuDongDangChon) {
+            return;
+        }
+        int dong = tblCaThi.getSelectedRow();
+        btnBatDauThi.setEnabled(nguoiDung != null && !dangNapMonHoc && dong >= 0);
+        if (dong < 0) {
+            return;
+        }
+        dong = tblCaThi.convertRowIndexToModel(dong);
+        DefaultTableModel model = (DefaultTableModel) tblCaThi.getModel();
+        MonHoc mon = (MonHoc) model.getValueAt(dong, 0);
+        dangDienBoLocTuDongDangChon = true;
+        try {
+            for (int i = 0; i < cboMonHoc.getItemCount(); i++) {
+                if (cboMonHoc.getItemAt(i) instanceof MonHoc muc
+                        && muc.getMaMH().trim().equalsIgnoreCase(mon.getMaMH().trim())) {
+                    cboMonHoc.setSelectedIndex(i);
+                    break;
+                }
+            }
+            lichNgayThi.setDate(DateHelper.chuyenChuoiThanhNgay(model.getValueAt(dong, 1).toString()).toLocalDate());
+            txtNgayThi.setText(model.getValueAt(dong, 1).toString());
+            cboLanThi.setSelectedItem(model.getValueAt(dong, 2).toString());
+        } finally {
+            dangDienBoLocTuDongDangChon = false;
+        }
+    }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(ChonCaThi.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new ChonCaThi().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -548,90 +638,6 @@ public class ChonCaThi extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void cboMonHocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboMonHocActionPerformed
-        if (!dangNapMonHoc) {
-            loadCaThiTable();
-        }
-    }//GEN-LAST:event_cboMonHocActionPerformed
-
-    private void cboLanThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cboLanThiActionPerformed
-        loadCaThiTable();
-    }//GEN-LAST:event_cboLanThiActionPerformed
-
-    private void btnBatDauThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatDauThiActionPerformed
-        int row = tblCaThi.getSelectedRow();
-        if (row == -1) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn ca thi !");
-            return;
-        }
-
-        // Lấy dòng đang chọn, kể cả khi bảng đã được sắp xếp.
-        row = tblCaThi.convertRowIndexToModel(row);
-        DefaultTableModel model = (DefaultTableModel) tblCaThi.getModel();
-        MonHoc monHoc = (MonHoc) model.getValueAt(row, 0);
-
-        cathi = new CaThi();
-        cathi.setMaMH(monHoc.getMaMH());
-        cathi.setTenMH(monHoc.getTenMH());
-        cathi.setNgaythi(model.getValueAt(row, 1).toString());
-        cathi.setLan(Integer.parseInt(model.getValueAt(row, 2).toString()));
-        cathi.setTrinhDo(model.getValueAt(row, 3).toString());
-        cathi.setSoCauThi(Integer.parseInt(model.getValueAt(row, 4).toString()));
-        cathi.setThoiGianThi(Integer.parseInt(model.getValueAt(row, 5).toString()));
-
-        // SQL kiểm tra ngày được bắt đầu; Java chỉ đọc đúng dòng đang chọn.
-        new thi.LamBaiThi(nguoiDung, cathi).setVisible(true);
-        dispose();
-    }//GEN-LAST:event_btnBatDauThiActionPerformed
-
-    private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
-        new TrangChuSV(nguoiDung).setVisible(true);
-        dispose();
-    }//GEN-LAST:event_btnTroVeActionPerformed
-
-    private void tblCaThiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblCaThiMouseClicked
-        dongBoDongDangChon();
-    }//GEN-LAST:event_tblCaThiMouseClicked
-
-    private void dongBoDongDangChon() {
-        if (dangDongBoCaThi) return;
-        int dong = tblCaThi.getSelectedRow();
-        btnBatDauThi.setEnabled(nguoiDung != null && !dangNapMonHoc && dong >= 0);
-        if (dong < 0) return;
-        dong = tblCaThi.convertRowIndexToModel(dong);
-        DefaultTableModel model = (DefaultTableModel) tblCaThi.getModel();
-        MonHoc mon = (MonHoc) model.getValueAt(dong, 0);
-        dangDongBoCaThi = true;
-        try {
-            for (int i = 0; i < cboMonHoc.getItemCount(); i++) {
-                if (cboMonHoc.getItemAt(i) instanceof MonHoc muc
-                        && muc.getMaMH().trim().equalsIgnoreCase(mon.getMaMH().trim())) {
-                    cboMonHoc.setSelectedIndex(i);
-                    break;
-                }
-            }
-            lichNgayThi.setDate(DateHelper.docNgay(model.getValueAt(dong, 1).toString()).toLocalDate());
-            txtNgayThi.setText(model.getValueAt(dong, 1).toString());
-            cboLanThi.setSelectedItem(model.getValueAt(dong, 2).toString());
-        } finally {
-            dangDongBoCaThi = false;
-        }
-    }
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(ChonCaThi.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new ChonCaThi().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatDauThi;

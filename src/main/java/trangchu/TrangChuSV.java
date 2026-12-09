@@ -5,18 +5,18 @@ import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import models.CaThi;
-import session.sessionSinhVien;
+import session.PhienSinhVien;
 
 /** Trang chủ thi và xem điểm của sinh viên. */
 public class TrangChuSV extends javax.swing.JFrame {
-    private final sessionSinhVien nguoiDung;
+    private final PhienSinhVien nguoiDung;
     private CaThi baiThiDangDo;
 
     public TrangChuSV() {
         this(null);
     }
 
-    public TrangChuSV(sessionSinhVien nguoiDung) {
+    public TrangChuSV(PhienSinhVien nguoiDung) {
         initComponents();
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
@@ -37,17 +37,51 @@ public class TrangChuSV extends javax.swing.JFrame {
         }
     }
 
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnChonCaThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnChonCaThiActionPerformed
+        if (baiThiDangDo != null) {
+            new thi.LamBaiThi(nguoiDung, baiThiDangDo).setVisible(true);
+        } else {
+            new thi.ChonCaThi(nguoiDung).setVisible(true);
+        }
+        dispose();
+    }//GEN-LAST:event_btnChonCaThiActionPerformed
+
+    private void btnKetQuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKetQuaActionPerformed
+        new thi.KetQuaThi(nguoiDung).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnKetQuaActionPerformed
+
+    private void btnBangDiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBangDiemActionPerformed
+        new baocao.BangDiemSinhVien(nguoiDung).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnBangDiemActionPerformed
+
+    private void btnDangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDangXuatActionPerformed
+        new dangNhapdangKy.DangNhapSV().setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnDangXuatActionPerformed
+
+    private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThoatActionPerformed
+        System.exit(0);
+    }//GEN-LAST:event_btnThoatActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
     private void kiemTraBaiThiDangDo() {
         btnChonCaThi.setEnabled(false);
         new SwingWorker<CaThi, Void>() {
             @Override
             protected CaThi doInBackground() throws SQLException {
-                return ThiDAO.dangDo(nguoiDung);
+                return ThiDAO.layBaiThiDangDo(nguoiDung);
             }
 
             @Override
             protected void done() {
-                if (!isDisplayable()) return;
+                if (!isDisplayable()) {
+                    return;
+                }
                 try {
                     baiThiDangDo = get();
                     if (baiThiDangDo != null) {
@@ -61,6 +95,22 @@ public class TrangChuSV extends javax.swing.JFrame {
             }
         }.execute();
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(TrangChuSV.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new TrangChuSV().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -391,48 +441,6 @@ public class TrangChuSV extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnChonCaThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnChonCaThiActionPerformed
-        if (baiThiDangDo != null) {
-            new thi.LamBaiThi(nguoiDung, baiThiDangDo).setVisible(true);
-        } else {
-            new thi.ChonCaThi(nguoiDung).setVisible(true);
-        }
-        dispose();
-    }//GEN-LAST:event_btnChonCaThiActionPerformed
-
-    private void btnKetQuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKetQuaActionPerformed
-        new thi.KetQuaThi(nguoiDung).setVisible(true);
-        dispose();
-    }//GEN-LAST:event_btnKetQuaActionPerformed
-
-    private void btnBangDiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBangDiemActionPerformed
-        new baocao.BangDiemSinhVien(nguoiDung).setVisible(true);
-        dispose();
-    }//GEN-LAST:event_btnBangDiemActionPerformed
-
-    private void btnDangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDangXuatActionPerformed
-        new dangNhapdangKy.DangNhapSV().setVisible(true);
-        this.dispose();
-    }//GEN-LAST:event_btnDangXuatActionPerformed
-
-    private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThoatActionPerformed
-        System.exit(0);
-    }//GEN-LAST:event_btnThoatActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(TrangChuSV.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new TrangChuSV().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBangDiem;

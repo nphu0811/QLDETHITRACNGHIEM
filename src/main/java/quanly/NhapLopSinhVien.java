@@ -1,45 +1,45 @@
 package quanly;
 
 import Helper.GiaoDienBang;
-
 import com.github.lgooddatepicker.components.DatePickerSettings;
+import connectionSQLServer.QuanLyDAO;
+import java.sql.Date;
+import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.text.JTextComponent;
-import connectionSQLServer.QuanLyDAO;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import javax.swing.JOptionPane;
-import javax.swing.ListSelectionModel;
-import javax.swing.JTextField;
-import java.sql.Date;
-
-import session.sessionGiaoVien;
+import models.LopHoc;
+import models.SinhVien;
+import session.PhienGiaoVien;
 
 /**
- * Giao diện NhapLopSinhVien. Nghiệp vụ sẽ được bổ sung trong các event handler.
+ * Quản lý lớp học và danh sách sinh viên của lớp đang chọn.
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class NhapLopSinhVien extends javax.swing.JFrame {
-    private final sessionGiaoVien nguoiDung;
-    private final DotChinhSua dotLop;
-    private final DotChinhSua dotSV;
+    private final PhienGiaoVien nguoiDung;
+    private final ChinhSuaBang chinhSuaLop;
+    private final ChinhSuaBang chinhSuaSinhVien;
     private final JTextField txtNgaySinh;
 
     public NhapLopSinhVien() {
         this(null);
     }
 
-    public NhapLopSinhVien(sessionGiaoVien nguoiDung) {
+    public NhapLopSinhVien(PhienGiaoVien nguoiDung) {
         initComponents();
 
-        GiaoDienBang.apDung(tblLop, scrTblLop,
+        GiaoDienBang.apDungDinhDang(tblLop, scrTblLop,
                 new int[]{128, 280}, new int[]{0}, 1);
-        GiaoDienBang.apDung(tblSinhVien, scrTblSinhVien,
+        GiaoDienBang.apDungDinhDang(tblSinhVien, scrTblSinhVien,
                 new int[]{104, 160, 100, 124, 240, 128}, new int[]{0, 3, 5}, 1, 2, 4);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
@@ -58,27 +58,264 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         lichNgaySinh.getComponentToggleCalendarButton().setToolTipText("Chọn ngày sinh");
         txtNgaySinh = lichNgaySinh.getComponentDateTextField();
         txtNgaySinh.setDisabledTextColor(new java.awt.Color(36, 43, 54));
-        dotLop = new DotChinhSua(tblLop,
-                new DotChinhSua.Nut(btnLopThem, btnLopHieuChinh, btnLopXoa, btnLopGhi, btnLopPhucHoi, btnLopTim, txtLopTim),
-                this::docLop, this::dienLop, this::baoLoi, List.of(txtMaLop, txtTenLop), List.of(txtMaLop), 0);
-        dotSV = new DotChinhSua(tblSinhVien,
-                new DotChinhSua.Nut(btnSVThem, btnSVHieuChinh, btnSVXoa, btnSVGhi, btnSVPhucHoi, btnSVTim, txtSVTim),
-                this::docSinhVien, this::dienSinhVien, this::baoLoi,
-                List.of(txtMaSV, txtHoSV, txtTenSV, txtNgaySinh, txtDiaChiSV), List.of(txtMaSV), 0);
-        if (nguoiDung != null && nguoiDung.coKetNoi()) taiLop();
-        capNhatCheDo();
+        chinhSuaLop = new ChinhSuaBang(
+                tblLop,
+                new ChinhSuaBang.CacNutChucNang(btnLopThem, btnLopHieuChinh, btnLopXoa, btnLopGhi, btnLopPhucHoi, btnLopTim, txtLopTim),
+                this::docVaKiemTraLopTuONhap,
+                this::hienThiLopLenONhap,
+                List.of(txtMaLop, txtTenLop),
+                List.of(txtMaLop),
+                0);
+        chinhSuaSinhVien = new ChinhSuaBang(
+                tblSinhVien,
+                new ChinhSuaBang.CacNutChucNang(btnSVThem, btnSVHieuChinh, btnSVXoa, btnSVGhi, btnSVPhucHoi, btnSVTim, txtSVTim),
+                this::docVaKiemTraSinhVienTuONhap,
+                this::hienThiSinhVienLenONhap,
+                List.of(txtMaSV, txtHoSV, txtTenSV, txtNgaySinh, txtDiaChiSV),
+                List.of(txtMaSV),
+                0);
+        if (nguoiDung != null && nguoiDung.coThongTinDangNhap()) {
+            taiLop();
+        }
+        capNhatTrangThaiNutVaONhap();
     }
 
-    private ArrayList<Object[]> danhSachLop = new ArrayList<>();
-    private ArrayList<Object[]> danhSachSinhVien = new ArrayList<>();
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnLopThemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopThemActionPerformed
+        chinhSuaLop.xuLyNutThem();
+        capNhatTrangThaiNutVaONhap();
+        txtMaLop.requestFocusInWindow();
+    }//GEN-LAST:event_btnLopThemActionPerformed
+
+    private void btnLopXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopXoaActionPerformed
+        Object[] dong = layDuLieuDongDangChon(tblLop);
+        if (dong == null) {
+            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn lớp để xóa.");
+            return;
+        }
+        String ma = Objects.toString(dong[0], "");
+        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung, "Xóa " + "lớp " + ma + "?",
+                "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
+        if (xacNhan != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            QuanLyDAO.xoaLop(nguoiDung, ma);
+            txtMaLop.setText("");
+            txtTenLop.setText("");
+            taiLop();
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 547) {
+                JOptionPane.showMessageDialog(pnlNoiDung,
+                        "Không thể xóa lớp vì vẫn còn sinh viên hoặc ca thi đã đăng ký.");
+            } else {
+                baoLoi(e);
+            }
+        }
+    }//GEN-LAST:event_btnLopXoaActionPerformed
+
+    private void btnLopHieuChinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopHieuChinhActionPerformed
+        chinhSuaLop.xuLyNutHieuChinh();
+        capNhatTrangThaiNutVaONhap();
+        txtTenLop.requestFocusInWindow();
+    }//GEN-LAST:event_btnLopHieuChinhActionPerformed
+
+    private void btnLopPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopPhucHoiActionPerformed
+        if (chinhSuaLop.dangThemHoacSua()) {
+            chinhSuaLop.phucHoiThayDoiChuaGhi();
+        } else {
+            try {
+                QuanLyDAO.phucHoiLop(nguoiDung);
+                chinhSuaLop.ketThucSauKhiGhiThanhCong();
+                taiLop();
+            } catch (SQLException e) {
+                baoLoi(e);
+            }
+        }
+        capNhatTrangThaiNutVaONhap();
+    }//GEN-LAST:event_btnLopPhucHoiActionPerformed
+
+    private void btnLopTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopTimActionPerformed
+        if (chinhSuaLop.dangThemHoacSua()) {
+            chinhSuaLop.huyThayDoiChuaGhi();
+            capNhatTrangThaiNutVaONhap();
+            return;
+        }
+        String tuKhoa = txtLopTim.getText().strip();
+        if (tuKhoa.isEmpty()) {
+            taiLop();
+            return;
+        }
+        try {
+            hienThiDanhSachLop(QuanLyDAO.timLop(nguoiDung, tuKhoa));
+            chonLopTrongBang();
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+    }//GEN-LAST:event_btnLopTimActionPerformed
+
+    private void btnLopGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopGhiActionPerformed
+        if (!chinhSuaLop.dangThemHoacSua()) {
+            return;
+        }
+        try {
+            chinhSuaLop.kiemTraDuLieuTruocKhiGhi();
+            if (!chinhSuaLop.xacNhanGhiDuLieu()) {
+                return;
+            }
+
+            List<LopHoc> danhSachCanGhi = new ArrayList<>();
+            for (Object[] dong : chinhSuaLop.layCacDongCanGhi()) {
+                danhSachCanGhi.add(LopHoc.tuDongBang(dong));
+            }
+
+            if (chinhSuaLop.dangOCheDoThemMoi()) {
+                QuanLyDAO.themLop(nguoiDung, danhSachCanGhi);
+            } else {
+                QuanLyDAO.capNhatLop(nguoiDung, danhSachCanGhi);
+            }
+
+            chinhSuaLop.ketThucSauKhiGhiThanhCong();
+            taiLop();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(pnlNoiDung, e.getMessage());
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+        capNhatTrangThaiNutVaONhap();
+    }//GEN-LAST:event_btnLopGhiActionPerformed
+
+    private void btnSVThemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVThemActionPerformed
+        chinhSuaSinhVien.xuLyNutThem();
+        capNhatTrangThaiNutVaONhap();
+        txtMaSV.requestFocusInWindow();
+    }//GEN-LAST:event_btnSVThemActionPerformed
+
+    private void btnSVXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVXoaActionPerformed
+        Object[] dong = layDuLieuDongDangChon(tblSinhVien);
+        if (dong == null) {
+            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn sinh viên để xóa.");
+            return;
+        }
+        String ma = Objects.toString(dong[0], "");
+        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung, "Xóa " + "sinh viên " + ma + "?",
+                "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
+        if (xacNhan != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            QuanLyDAO.xoaSinhVien(nguoiDung, ma, lopDangChon);
+            taiSinhVien();
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 547) {
+                JOptionPane.showMessageDialog(pnlNoiDung,
+                        "Không thể xóa sinh viên vì đã có điểm thi hoặc còn bài thi đang làm.");
+            } else {
+                baoLoi(e);
+            }
+        }
+    }//GEN-LAST:event_btnSVXoaActionPerformed
+
+    private void btnSVHieuChinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVHieuChinhActionPerformed
+        chinhSuaSinhVien.xuLyNutHieuChinh();
+        capNhatTrangThaiNutVaONhap();
+        txtHoSV.requestFocusInWindow();
+    }//GEN-LAST:event_btnSVHieuChinhActionPerformed
+
+    private void btnSVPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVPhucHoiActionPerformed
+        if (chinhSuaSinhVien.dangThemHoacSua()) {
+            chinhSuaSinhVien.phucHoiThayDoiChuaGhi();
+        } else {
+            try {
+                QuanLyDAO.phucHoiSinhVien(nguoiDung, lopDangChon);
+                chinhSuaSinhVien.ketThucSauKhiGhiThanhCong();
+                taiSinhVien();
+            } catch (SQLException e) {
+                baoLoi(e);
+            }
+        }
+        capNhatTrangThaiNutVaONhap();
+    }//GEN-LAST:event_btnSVPhucHoiActionPerformed
+
+    private void btnSVTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVTimActionPerformed
+        if (chinhSuaSinhVien.dangThemHoacSua()) {
+            chinhSuaSinhVien.huyThayDoiChuaGhi();
+            capNhatTrangThaiNutVaONhap();
+            return;
+        }
+        String tuKhoa = txtSVTim.getText().strip();
+        if (tuKhoa.isEmpty()) {
+            taiSinhVien();
+            return;
+        }
+        if (lopDangChon.isEmpty()) {
+            return;
+        }
+        try {
+            hienThiDanhSachSinhVien(QuanLyDAO.timSinhVien(nguoiDung, lopDangChon, tuKhoa));
+            hienThiSinhVienLenONhap(null);
+            capNhatTrangThaiNutVaONhap();
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+    }//GEN-LAST:event_btnSVTimActionPerformed
+
+    private void btnSVGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVGhiActionPerformed
+        if (!chinhSuaSinhVien.dangThemHoacSua()) {
+            return;
+        }
+        try {
+            chinhSuaSinhVien.kiemTraDuLieuTruocKhiGhi();
+            if (!chinhSuaSinhVien.xacNhanGhiDuLieu()) {
+                return;
+            }
+
+            List<SinhVien> danhSachCanGhi = new ArrayList<>();
+            for (Object[] dong : chinhSuaSinhVien.layCacDongCanGhi()) {
+                danhSachCanGhi.add(SinhVien.tuDongBang(dong));
+            }
+
+            if (chinhSuaSinhVien.dangOCheDoThemMoi()) {
+                QuanLyDAO.themSinhVien(nguoiDung, danhSachCanGhi);
+            } else {
+                QuanLyDAO.capNhatSinhVien(nguoiDung, danhSachCanGhi);
+            }
+
+            chinhSuaSinhVien.ketThucSauKhiGhiThanhCong();
+            taiSinhVien();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(pnlNoiDung, e.getMessage());
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+        capNhatTrangThaiNutVaONhap();
+    }//GEN-LAST:event_btnSVGhiActionPerformed
+
+    private void tblLopMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblLopMouseClicked
+        if (!chinhSuaLop.dangThemHoacSua() && !chinhSuaSinhVien.dangThemHoacSua() && tblLop.rowAtPoint(evt.getPoint()) >= 0) {
+            chonLop();
+        }
+    }//GEN-LAST:event_tblLopMouseClicked
+
+    private void tblSinhVienMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSinhVienMouseClicked
+        if (!chinhSuaLop.dangThemHoacSua() && !chinhSuaSinhVien.dangThemHoacSua() && tblSinhVien.rowAtPoint(evt.getPoint()) >= 0) {
+            hienThiSinhVienLenONhap(layDuLieuDongDangChon(tblSinhVien));
+        }
+    }//GEN-LAST:event_tblSinhVienMouseClicked
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
+    private ArrayList<LopHoc> danhSachLop = new ArrayList<>();
+    private ArrayList<SinhVien> danhSachSinhVien = new ArrayList<>();
     private String lopDangChon = "";
 
-    private void capNhatCheDo() {
-        boolean daDangNhap = nguoiDung != null && nguoiDung.coKetNoi();
-        dotLop.capNhatGiaoDien(daDangNhap && !dotSV.dangNhap());
-        boolean choPhepSinhVien = daDangNhap && !dotLop.dangNhap() && tblLop.getRowCount() > 0 && !lopDangChon.isEmpty();
-        dotSV.capNhatGiaoDien(choPhepSinhVien);
-        lichNgaySinh.setEnabled(choPhepSinhVien && dotSV.dangNhap());
+    private void capNhatTrangThaiNutVaONhap() {
+        boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
+        chinhSuaLop.capNhatGiaoDien(daDangNhap && !chinhSuaSinhVien.dangThemHoacSua());
+        boolean choPhepSinhVien = daDangNhap && !chinhSuaLop.dangThemHoacSua() && tblLop.getRowCount() > 0 && !lopDangChon.isEmpty();
+        chinhSuaSinhVien.capNhatGiaoDien(choPhepSinhVien);
+        lichNgaySinh.setEnabled(choPhepSinhVien && chinhSuaSinhVien.dangThemHoacSua());
         txtNgaySinh.setEditable(false);
         txtNgaySinh.setEnabled(false);
     }
@@ -87,7 +324,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         try {
             danhSachLop = QuanLyDAO.layLop(nguoiDung);
             txtLopTim.setText("");
-            napBang(tblLop, danhSachLop);
+            hienThiDanhSachLop(danhSachLop);
             chonLopTrongBang();
         } catch (SQLException e) {
             baoLoi(e);
@@ -112,7 +349,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
 
     private void taiSinhVien() {
         try {
-            danhSachSinhVien = (lopDangChon.isEmpty() || nguoiDung == null || !nguoiDung.coKetNoi())
+            danhSachSinhVien = (lopDangChon.isEmpty() || nguoiDung == null || !nguoiDung.coThongTinDangNhap())
                     ? new ArrayList<>()
                     : QuanLyDAO.laySinhVien(nguoiDung, lopDangChon);
         } catch (SQLException e) {
@@ -120,61 +357,77 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
             baoLoi(e);
         }
         txtSVTim.setText("");
-        napBang(tblSinhVien, danhSachSinhVien);
-        if (tblSinhVien.getRowCount() > 0) tblSinhVien.setRowSelectionInterval(0, 0);
-        dienSinhVien(dongDaChon(tblSinhVien));
-        capNhatCheDo();
+        hienThiDanhSachSinhVien(danhSachSinhVien);
+        if (tblSinhVien.getRowCount() > 0) {
+            tblSinhVien.setRowSelectionInterval(0, 0);
+        }
+        hienThiSinhVienLenONhap(layDuLieuDongDangChon(tblSinhVien));
+        capNhatTrangThaiNutVaONhap();
     }
 
     private void chonLop() {
-        Object[] dong = dongDaChon(tblLop);
-        lopDangChon = DotChinhSua.chuoi(dong, 0);
-        dienLop(dong);
+        Object[] dong = layDuLieuDongDangChon(tblLop);
+        lopDangChon = ChinhSuaBang.layChuoiTaiCot(dong, 0);
+        hienThiLopLenONhap(dong);
         taiSinhVien();
     }
 
-    private void dienLop(Object[] dong) {
-        txtMaLop.setText(DotChinhSua.chuoi(dong, 0));
-        txtTenLop.setText(DotChinhSua.chuoi(dong, 1));
+    private void hienThiLopLenONhap(Object[] dongTrenBang) {
+        LopHoc lop = dongTrenBang == null ? null : LopHoc.tuDongBang(dongTrenBang);
+        txtMaLop.setText(lop == null ? "" : lop.maLop());
+        txtTenLop.setText(lop == null ? "" : lop.tenLop());
     }
 
-    private void dienSinhVien(Object[] dong) {
-        txtMaSV.setText(DotChinhSua.chuoi(dong, 0));
-        txtHoSV.setText(DotChinhSua.chuoi(dong, 1));
-        txtTenSV.setText(DotChinhSua.chuoi(dong, 2));
-        Date ngaySinh = dong == null ? null : (Date) dong[3];
+    private void hienThiSinhVienLenONhap(Object[] dongTrenBang) {
+        SinhVien sinhVien = dongTrenBang == null ? null : SinhVien.tuDongBang(dongTrenBang);
+        txtMaSV.setText(sinhVien == null ? "" : sinhVien.maSV());
+        txtHoSV.setText(sinhVien == null ? "" : sinhVien.ho());
+        txtTenSV.setText(sinhVien == null ? "" : sinhVien.ten());
+        Date ngaySinh = sinhVien == null ? null : sinhVien.ngaySinh();
         lichNgaySinh.setDate(ngaySinh == null ? null : ngaySinh.toLocalDate());
-        txtDiaChiSV.setText(DotChinhSua.chuoi(dong, 4));
+        txtDiaChiSV.setText(sinhVien == null ? "" : sinhVien.diaChi());
         txtLopSV.setText(lopDangChon);
     }
 
-    private Object[] docLop() {
-        String ma = nhap(txtMaLop, "Mã lớp", 15, true);
-        if (dotLop.dangThem() && coMa(danhSachLop, ma)) throw new IllegalArgumentException("Mã lớp đã có.");
-        String ten = nhap(txtTenLop, "Tên lớp", 50, true);
-        return new Object[]{ma, ten};
+    private Object[] docVaKiemTraLopTuONhap() {
+        String maLop = docVaKiemTraChuoiNhap(txtMaLop, "Mã lớp", 15, true);
+        if (chinhSuaLop.dangOCheDoThemMoi() && maLopDaTonTai(maLop)) {
+            throw new IllegalArgumentException("Mã lớp đã có.");
+        }
+        String ten = docVaKiemTraChuoiNhap(txtTenLop, "Tên lớp", 50, true);
+        return new Object[]{maLop, ten};
     }
 
-    private Object[] docSinhVien() {
-        String ma = nhap(txtMaSV, "Mã sinh viên", 8, true);
-        if (dotSV.dangThem() && coMa(danhSachSinhVien, ma)) throw new IllegalArgumentException("Mã sinh viên đã có.");
-        String ho = nhap(txtHoSV, "Họ", 50, true);
-        String ten = nhap(txtTenSV, "Tên", 10, true);
-        String diaChi = nhap(txtDiaChiSV, "Địa chỉ", 100, false);
+    private Object[] docVaKiemTraSinhVienTuONhap() {
+        String maSV = docVaKiemTraChuoiNhap(txtMaSV, "Mã sinh viên", 8, true);
+        if (chinhSuaSinhVien.dangOCheDoThemMoi() && maSinhVienDaTonTai(maSV)) {
+            throw new IllegalArgumentException("Mã sinh viên đã có.");
+        }
+        String ho = docVaKiemTraChuoiNhap(txtHoSV, "Họ", 50, true);
+        String ten = docVaKiemTraChuoiNhap(txtTenSV, "Tên", 10, true);
+        String diaChi = docVaKiemTraChuoiNhap(txtDiaChiSV, "Địa chỉ", 100, false);
         LocalDate ngayChon = lichNgaySinh.getDate();
         Date ngaySinh = ngayChon == null ? null : Date.valueOf(ngayChon);
-        return new Object[]{ma, ho, ten, ngaySinh, diaChi, lopDangChon};
+        return new Object[]{maSV, ho, ten, ngaySinh, diaChi, lopDangChon};
     }
 
-    private void napBang(JTable bang, List<Object[]> danhSach) {
-        DefaultTableModel model = (DefaultTableModel) bang.getModel();
-        model.setRowCount(0);
-        for (Object[] dong : danhSach) {
-            model.addRow(dong);
+    private void hienThiDanhSachLop(List<LopHoc> danhSach) {
+        DefaultTableModel duLieuBang = (DefaultTableModel) tblLop.getModel();
+        duLieuBang.setRowCount(0);
+        for (LopHoc muc : danhSach) {
+            duLieuBang.addRow(muc.thanhDongBang());
         }
     }
 
-    private String nhap(JTextComponent oNhap, String ten, int toiDa, boolean batBuoc) {
+    private void hienThiDanhSachSinhVien(List<SinhVien> danhSach) {
+        DefaultTableModel duLieuBang = (DefaultTableModel) tblSinhVien.getModel();
+        duLieuBang.setRowCount(0);
+        for (SinhVien muc : danhSach) {
+            duLieuBang.addRow(muc.thanhDongBang());
+        }
+    }
+
+    private String docVaKiemTraChuoiNhap(JTextComponent oNhap, String ten, int toiDa, boolean batBuoc) {
         String giaTri = oNhap.getText().strip();
         if (giaTri.length() > toiDa || (batBuoc && giaTri.isEmpty())) {
             oNhap.requestFocusInWindow();
@@ -183,16 +436,29 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         return giaTri;
     }
 
-    private boolean coMa(List<Object[]> danhSach, String ma) {
-        for (Object[] dong : danhSach) {
-            if (ma.equalsIgnoreCase(Objects.toString(dong[0], ""))) return true;
+    private boolean maLopDaTonTai(String maLop) {
+        for (LopHoc lop : danhSachLop) {
+            if (maLop.equalsIgnoreCase(lop.maLop())) {
+                return true;
+            }
         }
         return false;
     }
 
-    private Object[] dongDaChon(JTable bang) {
+    private boolean maSinhVienDaTonTai(String maSV) {
+        for (SinhVien sinhVien : danhSachSinhVien) {
+            if (maSV.equalsIgnoreCase(sinhVien.maSV())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Object[] layDuLieuDongDangChon(JTable bang) {
         int viTri = bang.getSelectedRow();
-        if (viTri < 0) return null;
+        if (viTri < 0) {
+            return null;
+        }
         int dongModel = bang.convertRowIndexToModel(viTri);
         Object[] dong = new Object[bang.getModel().getColumnCount()];
         for (int cot = 0; cot < dong.length; cot++) {
@@ -209,6 +475,22 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
         };
         JOptionPane.showMessageDialog(pnlNoiDung, noiDung, "Thông báo", JOptionPane.ERROR_MESSAGE);
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(NhapLopSinhVien.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new NhapLopSinhVien().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -809,164 +1091,6 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnLopThemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopThemActionPerformed
-        dotLop.them();
-        capNhatCheDo();
-        txtMaLop.requestFocusInWindow();
-    }//GEN-LAST:event_btnLopThemActionPerformed
-
-    private void btnLopXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopXoaActionPerformed
-        Object[] dong = dongDaChon(tblLop);
-        if (dong == null) {
-            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn lớp để xóa.");
-            return;
-        }
-        String ma = Objects.toString(dong[0], "");
-        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung, "Xóa " + "lớp " + ma + "?",
-                "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
-        if (xacNhan != JOptionPane.YES_OPTION) return;
-        try {
-            QuanLyDAO.xoaLop(nguoiDung, ma);
-            txtMaLop.setText("");
-            txtTenLop.setText("");
-            taiLop();
-        } catch (SQLException e) {
-            if (e.getErrorCode() == 547) {
-                JOptionPane.showMessageDialog(pnlNoiDung,
-                        "Không thể xóa lớp vì vẫn còn sinh viên hoặc ca thi đã đăng ký.");
-            } else {
-                baoLoi(e);
-            }
-        }
-    }//GEN-LAST:event_btnLopXoaActionPerformed
-
-    private void btnLopHieuChinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopHieuChinhActionPerformed
-        dotLop.hieuChinh();
-        capNhatCheDo();
-        txtTenLop.requestFocusInWindow();
-    }//GEN-LAST:event_btnLopHieuChinhActionPerformed
-
-    private void btnLopPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopPhucHoiActionPerformed
-        dotLop.phucHoi(() -> QuanLyDAO.phucHoiLop(nguoiDung), this::taiLop);
-        capNhatCheDo();
-    }//GEN-LAST:event_btnLopPhucHoiActionPerformed
-
-    private void btnLopTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopTimActionPerformed
-        if (dotLop.dangNhap()) {
-            dotLop.huy();
-            capNhatCheDo();
-            return;
-        }
-        String tuKhoa = txtLopTim.getText().strip();
-        if (tuKhoa.isEmpty()) {
-            taiLop();
-            return;
-        }
-        try {
-            napBang(tblLop, QuanLyDAO.timLop(nguoiDung, tuKhoa));
-            chonLopTrongBang();
-        } catch (SQLException e) {
-            baoLoi(e);
-        }
-    }//GEN-LAST:event_btnLopTimActionPerformed
-
-    private void btnLopGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopGhiActionPerformed
-        dotLop.ghi((thaoTac, truoc, sau) -> QuanLyDAO.ghiLop(nguoiDung, thaoTac, sau), this::taiLop);
-        capNhatCheDo();
-    }//GEN-LAST:event_btnLopGhiActionPerformed
-
-    private void btnSVThemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVThemActionPerformed
-        dotSV.them();
-        capNhatCheDo();
-        txtMaSV.requestFocusInWindow();
-    }//GEN-LAST:event_btnSVThemActionPerformed
-
-    private void btnSVXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVXoaActionPerformed
-        Object[] dong = dongDaChon(tblSinhVien);
-        if (dong == null) {
-            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn sinh viên để xóa.");
-            return;
-        }
-        String ma = Objects.toString(dong[0], "");
-        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung, "Xóa " + "sinh viên " + ma + "?",
-                "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
-        if (xacNhan != JOptionPane.YES_OPTION) return;
-        try {
-            QuanLyDAO.xoaSinhVien(nguoiDung, ma, lopDangChon);
-            taiSinhVien();
-        } catch (SQLException e) {
-            if (e.getErrorCode() == 547) {
-                JOptionPane.showMessageDialog(pnlNoiDung,
-                        "Không thể xóa sinh viên vì đã có điểm thi hoặc còn bài thi đang làm.");
-            } else {
-                baoLoi(e);
-            }
-        }
-    }//GEN-LAST:event_btnSVXoaActionPerformed
-
-    private void btnSVHieuChinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVHieuChinhActionPerformed
-        dotSV.hieuChinh();
-        capNhatCheDo();
-        txtHoSV.requestFocusInWindow();
-    }//GEN-LAST:event_btnSVHieuChinhActionPerformed
-
-    private void btnSVPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVPhucHoiActionPerformed
-        dotSV.phucHoi(() -> QuanLyDAO.phucHoiSinhVien(nguoiDung, lopDangChon), this::taiSinhVien);
-        capNhatCheDo();
-    }//GEN-LAST:event_btnSVPhucHoiActionPerformed
-
-    private void btnSVTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVTimActionPerformed
-        if (dotSV.dangNhap()) {
-            dotSV.huy();
-            capNhatCheDo();
-            return;
-        }
-        String tuKhoa = txtSVTim.getText().strip();
-        if (tuKhoa.isEmpty()) {
-            taiSinhVien();
-            return;
-        }
-        if (lopDangChon.isEmpty()) return;
-        try {
-            napBang(tblSinhVien, QuanLyDAO.timSinhVien(nguoiDung, lopDangChon, tuKhoa));
-            dienSinhVien(null);
-            capNhatCheDo();
-        } catch (SQLException e) {
-            baoLoi(e);
-        }
-    }//GEN-LAST:event_btnSVTimActionPerformed
-
-    private void btnSVGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSVGhiActionPerformed
-        dotSV.ghi((thaoTac, truoc, sau) -> QuanLyDAO.ghiSinhVien(nguoiDung, thaoTac, sau), this::taiSinhVien);
-        capNhatCheDo();
-    }//GEN-LAST:event_btnSVGhiActionPerformed
-
-    private void tblLopMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblLopMouseClicked
-        if (!dotLop.dangNhap() && !dotSV.dangNhap() && tblLop.rowAtPoint(evt.getPoint()) >= 0) {
-            chonLop();
-        }
-    }//GEN-LAST:event_tblLopMouseClicked
-
-    private void tblSinhVienMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSinhVienMouseClicked
-        if (!dotLop.dangNhap() && !dotSV.dangNhap() && tblSinhVien.rowAtPoint(evt.getPoint()) >= 0) {
-            dienSinhVien(dongDaChon(tblSinhVien));
-        }
-    }//GEN-LAST:event_tblSinhVienMouseClicked
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(NhapLopSinhVien.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new NhapLopSinhVien().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnLopGhi;

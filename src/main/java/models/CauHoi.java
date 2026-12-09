@@ -1,13 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package models;
 
-/**
- *
- * @author admin
- */
 public class CauHoi {
     private int thuTu;
     private String maCauHoi;
@@ -22,9 +14,13 @@ public class CauHoi {
     public CauHoi() {
     }
 
-    public int getThuTu() { return thuTu; }
+    public int getThuTu() {
+        return thuTu;
+    }
 
-    public void setThuTu(int thuTu) { this.thuTu = thuTu; }
+    public void setThuTu(int thuTu) {
+        this.thuTu = thuTu;
+    }
 
     public String getMaCauHoi() {
         return maCauHoi;
@@ -89,6 +85,5 @@ public class CauHoi {
     public void setCauTraLoi(String cauTraLoi) {
         this.cauTraLoi = cauTraLoi;
     }
-    
-    
+
 }

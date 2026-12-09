@@ -11,6 +11,7 @@
 !/tools/export_database.py
 !/tools/export_database.ps1
 !/tools/verify.ps1
+!/tools/verify_readability.ps1
 
 # Local IDE settings
 /.idea/

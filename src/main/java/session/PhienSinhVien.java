@@ -1,18 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package session;
 
-import connectionSQLServer.connection;
+import connectionSQLServer.KetNoiSQL;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/**
- *
- * @author admin
- */
-public class sessionSinhVien {
+public class PhienSinhVien {
     private String maSV;
     private String ho;
     private String ten;
@@ -28,8 +20,7 @@ public class sessionSinhVien {
     public void setTenLop(String tenLop) {
         this.tenLop = tenLop;
     }
-    
-    
+
     public String getNgaySinh() {
         return ngaySinh;
     }
@@ -78,15 +69,11 @@ public class sessionSinhVien {
         this.maLop = maLop;
     }
 
-    public sessionSinhVien() {
+    public PhienSinhVien() {
     }
 
     public Connection moKetNoi() throws SQLException {
-        Connection ketNoi = connection.getConnectionSV();
-        if (ketNoi == null) {
-            throw new SQLException("Không thể kết nối tới SQL Server.");
-        }
-        return ketNoi;
+        return KetNoiSQL.moKetNoiSinhVien();
     }
 }
 

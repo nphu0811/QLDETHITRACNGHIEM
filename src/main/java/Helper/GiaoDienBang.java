@@ -49,17 +49,19 @@ public final class GiaoDienBang {
     private final boolean[] canGiua;
     private final int[] cotXuongDong;
     private final int caoDong;
-    private final ONoiDung oDoChieuCao = new ONoiDung();
+    private final ONoiDung oDungDeDoChieuCao = new ONoiDung();
     private boolean dangChoCapNhat;
-    private boolean canCanCot;
-    private boolean dangCanCot;
+    private boolean canTinhLaiDoRongCot;
+    private boolean dangDieuChinhDoRongCot;
 
-    public static void apDung(JTable bang, JScrollPane khung, int[] rongCot,
+    public static void apDungDinhDang(JTable bang, JScrollPane khung, int[] rongCot,
             int[] cotCanGiua, int... cotXuongDong) {
         if (rongCot.length != bang.getColumnCount()) {
             throw new IllegalArgumentException("Cần khai báo độ rộng cho từng cột của bảng.");
         }
-        if (bang.getClientProperty(GiaoDienBang.class.getName()) != null) return;
+        if (bang.getClientProperty(GiaoDienBang.class.getName()) != null) {
+            return;
+        }
         GiaoDienBang giaoDien = new GiaoDienBang(bang, khung, rongCot, cotCanGiua, cotXuongDong);
         bang.putClientProperty(GiaoDienBang.class.getName(), giaoDien);
     }
@@ -71,7 +73,9 @@ public final class GiaoDienBang {
         this.rongCot = rongCot.clone();
         this.cotXuongDong = cotXuongDong.clone();
         this.canGiua = new boolean[rongCot.length];
-        for (int cot : cotCanGiua) canGiua[cot] = true;
+        for (int cot : cotCanGiua) {
+            canGiua[cot] = true;
+        }
         caoDong = Math.max(44, bang.getRowHeight());
 
         bang.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -116,67 +120,87 @@ public final class GiaoDienBang {
                 column.setCellRenderer(new OVanBan(canGiua[cot]));
             }
         }
-        bang.getModel().addTableModelListener(e -> henCapNhat(false));
+        bang.getModel().addTableModelListener(e -> henCapNhatKichThuocBang(false));
         if (bang.getRowSorter() != null) {
-            bang.getRowSorter().addRowSorterListener(e -> henCapNhat(false));
+            bang.getRowSorter().addRowSorterListener(e -> henCapNhatKichThuocBang(false));
         }
-        bang.addPropertyChangeListener("font", e -> henCapNhat(false));
+        bang.addPropertyChangeListener("font", e -> henCapNhatKichThuocBang(false));
         khung.getViewport().addComponentListener(new ComponentAdapter() {
-            @Override public void componentResized(ComponentEvent e) { henCapNhat(true); }
+            @Override
+            public void componentResized(ComponentEvent e) {
+                henCapNhatKichThuocBang(true);
+            }
         });
         bang.getColumnModel().addColumnModelListener(new TableColumnModelListener() {
-            @Override public void columnMarginChanged(ChangeEvent e) {
-                if (!dangCanCot) henCapNhat(false);
+            @Override
+            public void columnMarginChanged(ChangeEvent e) {
+                if (!dangDieuChinhDoRongCot) {
+                    henCapNhatKichThuocBang(false);
+                }
             }
-            @Override public void columnAdded(TableColumnModelEvent e) { }
-            @Override public void columnRemoved(TableColumnModelEvent e) { }
-            @Override public void columnMoved(TableColumnModelEvent e) { }
-            @Override public void columnSelectionChanged(ListSelectionEvent e) { }
+            @Override
+            public void columnAdded(TableColumnModelEvent e) { }
+            @Override
+            public void columnRemoved(TableColumnModelEvent e) { }
+            @Override
+            public void columnMoved(TableColumnModelEvent e) { }
+            @Override
+            public void columnSelectionChanged(ListSelectionEvent e) { }
         });
-        henCapNhat(true);
+        henCapNhatKichThuocBang(true);
     }
 
-    private void henCapNhat(boolean canCot) {
-        canCanCot |= canCot;
-        if (dangChoCapNhat) return;
+    private void henCapNhatKichThuocBang(boolean yeuCauTinhLaiDoRongCot) {
+        canTinhLaiDoRongCot |= yeuCauTinhLaiDoRongCot;
+        if (dangChoCapNhat) {
+            return;
+        }
         dangChoCapNhat = true;
         SwingUtilities.invokeLater(() -> {
             dangChoCapNhat = false;
-            if (canCanCot) {
-                canCanCot = false;
-                canCotTheoKhung();
+            if (canTinhLaiDoRongCot) {
+                canTinhLaiDoRongCot = false;
+                tinhDoRongCotTheoKhung();
             }
             for (int dong = 0; dong < bang.getRowCount(); dong++) {
                 int cao = caoDong;
                 for (int cot : cotXuongDong) {
                     int cotHienThi = bang.convertColumnIndexToView(cot);
-                    oDoChieuCao.datNoiDung(bang.getModel().getValueAt(bang.convertRowIndexToModel(dong), cot),
+                    oDungDeDoChieuCao.datNoiDung(bang.getModel().getValueAt(bang.convertRowIndexToModel(dong), cot),
                             bang.getFont(), bang.getColumnModel().getColumn(cotHienThi).getWidth());
-                    cao = Math.max(cao, oDoChieuCao.getPreferredSize().height + bang.getRowMargin());
+                    cao = Math.max(cao, oDungDeDoChieuCao.getPreferredSize().height + bang.getRowMargin());
                 }
-                if (bang.getRowHeight(dong) != cao) bang.setRowHeight(dong, cao);
+                if (bang.getRowHeight(dong) != cao) {
+                    bang.setRowHeight(dong, cao);
+                }
             }
         });
     }
 
-    private void canCotTheoKhung() {
+    private void tinhDoRongCotTheoKhung() {
         int rong = khung.getViewport().getExtentSize().width;
-        if (rong <= 0) return;
+        if (rong <= 0) {
+            return;
+        }
         int du = Math.max(0, rong - Arrays.stream(rongCot).sum());
         int[] trongSo = new int[rongCot.length];
         for (int cot = 0; cot < rongCot.length; cot++) {
             var column = bang.getColumnModel().getColumn(cot);
-            if (!canGiua[cot] && column.getMaxWidth() > rongCot[cot]) trongSo[cot] = rongCot[cot];
+            if (!canGiua[cot] && column.getMaxWidth() > rongCot[cot]) {
+                trongSo[cot] = rongCot[cot];
+            }
         }
         if (Arrays.stream(trongSo).sum() == 0) {
             for (int cot = 0; cot < rongCot.length; cot++) {
-                if (bang.getColumnModel().getColumn(cot).getMaxWidth() > rongCot[cot]) trongSo[cot] = rongCot[cot];
+                if (bang.getColumnModel().getColumn(cot).getMaxWidth() > rongCot[cot]) {
+                    trongSo[cot] = rongCot[cot];
+                }
             }
         }
         int tongTrongSo = Arrays.stream(trongSo).sum();
         int daChia = 0;
         int trongSoDaChia = 0;
-        dangCanCot = true;
+        dangDieuChinhDoRongCot = true;
         try {
             for (int cot = 0; cot < rongCot.length; cot++) {
                 trongSoDaChia += trongSo[cot];
@@ -188,7 +212,7 @@ public final class GiaoDienBang {
                 column.setWidth(kichThuoc);
             }
         } finally {
-            dangCanCot = false;
+            dangDieuChinhDoRongCot = false;
         }
     }
 
@@ -197,9 +221,10 @@ public final class GiaoDienBang {
     }
 
     /** Cột thứ tự hiển thị mà model vẫn giữ đối tượng nghiệp vụ gốc. */
-    public static void cotSoThuTu(JTable bang, int cot) {
+    public static void hienThiCotSoThuTu(JTable bang, int cot) {
         bang.getColumnModel().getColumn(cot).setCellRenderer(new OVanBan(true) {
-            @Override public Component getTableCellRendererComponent(JTable table, Object value,
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value,
                     boolean selected, boolean focused, int row, int column) {
                 return super.getTableCellRendererComponent(table, row + 1, selected, focused, row, column);
             }
@@ -209,9 +234,12 @@ public final class GiaoDienBang {
     private static class OVanBan extends DefaultTableCellRenderer {
         private final boolean canGiua;
 
-        OVanBan(boolean canGiua) { this.canGiua = canGiua; }
+        OVanBan(boolean canGiua) {
+            this.canGiua = canGiua;
+        }
 
-        @Override public Component getTableCellRendererComponent(JTable table, Object value,
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
                 boolean selected, boolean focused, int row, int column) {
             super.getTableCellRendererComponent(table, value, selected, focused, row, column);
             setFont(table.getFont());
@@ -230,7 +258,8 @@ public final class GiaoDienBang {
     }
 
     private final class OTieuDe extends DefaultTableCellRenderer {
-        @Override public Component getTableCellRendererComponent(JTable table, Object value,
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
                 boolean selected, boolean focused, int row, int column) {
             super.getTableCellRendererComponent(table, value, false, false, row, column);
             int cotModel = table.convertColumnIndexToModel(column);
@@ -246,8 +275,11 @@ public final class GiaoDienBang {
             if (table.getRowSorter() != null && !table.getRowSorter().getSortKeys().isEmpty()) {
                 var key = table.getRowSorter().getSortKeys().get(0);
                 if (key.getColumn() == cotModel) {
-                    if (key.getSortOrder() == SortOrder.ASCENDING) setIcon(UIManager.getIcon("Table.ascendingSortIcon"));
-                    else if (key.getSortOrder() == SortOrder.DESCENDING) setIcon(UIManager.getIcon("Table.descendingSortIcon"));
+                    if (key.getSortOrder() == SortOrder.ASCENDING) {
+                        setIcon(UIManager.getIcon("Table.ascendingSortIcon"));
+                    } else if (key.getSortOrder() == SortOrder.DESCENDING) {
+                        setIcon(UIManager.getIcon("Table.descendingSortIcon"));
+                    }
                 }
             }
             setHorizontalTextPosition(SwingConstants.LEADING);
@@ -262,7 +294,8 @@ public final class GiaoDienBang {
             setOpaque(true);
         }
 
-        @Override public Component getTableCellRendererComponent(JTable table, Object value,
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
                 boolean selected, boolean focused, int row, int column) {
             setSelected(Boolean.TRUE.equals(value));
             setEnabled(table.isEnabled());
@@ -280,7 +313,8 @@ public final class GiaoDienBang {
             setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         }
 
-        @Override public Component getTableCellRendererComponent(JTable table, Object value,
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
                 boolean selected, boolean focused, int row, int column) {
             datNoiDung(value, table.getFont(), table.getColumnModel().getColumn(column).getWidth());
             setForeground(table.isEnabled() ? CHU : CHU_PHU);
@@ -296,8 +330,12 @@ public final class GiaoDienBang {
             // Đo và vẽ cùng các dòng, tránh cache wrap khi Swing dùng lại renderer.
             String[] doan = text.split("\n", -1);
             for (int i = 0; i < doan.length; i++) {
-                if (i > 0) xuongDong.append('\n');
-                if (doan[i].isEmpty()) continue;
+                if (i > 0) {
+                    xuongDong.append('\n');
+                }
+                if (doan[i].isEmpty()) {
+                    continue;
+                }
                 AttributedString chu = new AttributedString(doan[i]);
                 chu.addAttribute(TextAttribute.FONT, font);
                 LineBreakMeasurer ngat = new LineBreakMeasurer(chu.getIterator(),
@@ -305,7 +343,9 @@ public final class GiaoDienBang {
                 while (ngat.getPosition() < doan[i].length()) {
                     int dau = ngat.getPosition();
                     ngat.nextLayout(rongChu);
-                    if (dau > 0) xuongDong.append('\n');
+                    if (dau > 0) {
+                        xuongDong.append('\n');
+                    }
                     xuongDong.append(doan[i], dau, ngat.getPosition());
                 }
             }
@@ -314,13 +354,20 @@ public final class GiaoDienBang {
     }
 
     private static final class ThanhCuon extends BasicScrollBarUI {
-        @Override protected void configureScrollBarColors() {
+        @Override
+        protected void configureScrollBarColors() {
             thumbColor = new Color(174, 187, 203);
             trackColor = NEN_XEN_KE;
         }
 
-        @Override protected JButton createDecreaseButton(int orientation) { return nutAn(); }
-        @Override protected JButton createIncreaseButton(int orientation) { return nutAn(); }
+        @Override
+        protected JButton createDecreaseButton(int orientation) {
+            return nutAn();
+        }
+        @Override
+        protected JButton createIncreaseButton(int orientation) {
+            return nutAn();
+        }
 
         private JButton nutAn() {
             JButton nut = new JButton();
@@ -330,13 +377,17 @@ public final class GiaoDienBang {
             return nut;
         }
 
-        @Override protected void paintTrack(Graphics g, javax.swing.JComponent c, Rectangle bounds) {
+        @Override
+        protected void paintTrack(Graphics g, javax.swing.JComponent c, Rectangle bounds) {
             g.setColor(trackColor);
             g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
         }
 
-        @Override protected void paintThumb(Graphics graphics, javax.swing.JComponent c, Rectangle bounds) {
-            if (bounds.isEmpty() || !scrollbar.isEnabled()) return;
+        @Override
+        protected void paintThumb(Graphics graphics, javax.swing.JComponent c, Rectangle bounds) {
+            if (bounds.isEmpty() || !scrollbar.isEnabled()) {
+                return;
+            }
             Graphics2D g = (Graphics2D) graphics.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setColor(isDragging || isThumbRollover() ? CHU_PHU : thumbColor);

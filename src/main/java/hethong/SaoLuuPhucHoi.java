@@ -1,7 +1,6 @@
 package hethong;
 
 import Helper.GiaoDienBang;
-
 import connectionSQLServer.SaoLuuPhucHoiDAO;
 import connectionSQLServer.SaoLuuPhucHoiDAO.BanSaoLuu;
 import java.awt.BorderLayout;
@@ -26,16 +25,16 @@ import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableModel;
-import session.sessionGiaoVien;
+import session.PhienGiaoVien;
 
 /**
  * Giao diện sao lưu và phục hồi dữ liệu.
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class SaoLuuPhucHoi extends javax.swing.JFrame {
-    private final sessionGiaoVien nguoiDung;
+    private final PhienGiaoVien nguoiDung;
     private boolean dangXuLy = false;
-    private boolean dangCapNhatChonBanSaoLuu = false;
+    private boolean dangBoChonCacBanSaoLuuKhac = false;
 
     @FunctionalInterface
     private interface CongViecSQL {
@@ -46,27 +45,94 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         this(null);
     }
 
-    public SaoLuuPhucHoi(sessionGiaoVien nguoiDung) {
+    public SaoLuuPhucHoi(PhienGiaoVien nguoiDung) {
         initComponents();
 
-        GiaoDienBang.apDung(tblBanSaoLuu, scrBanSaoLuu,
+        GiaoDienBang.apDungDinhDang(tblBanSaoLuu, scrBanSaoLuu,
                 new int[]{48, 156, 220}, new int[]{0, 1, 2});
         tblBanSaoLuu.getColumnModel().getColumn(0).setHeaderValue("STT");
         tblBanSaoLuu.getColumnModel().getColumn(1).setHeaderValue("Chọn bản backup");
-        GiaoDienBang.cotSoThuTu(tblBanSaoLuu, 0);
+        GiaoDienBang.hienThiCotSoThuTu(tblBanSaoLuu, 0);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new Color(245, 246, 248));
         setLocationRelativeTo(null);
 
-        boolean daDangNhap = nguoiDung != null && nguoiDung.coKetNoi();
+        boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
         capNhatTrangThaiDieuKhien(daDangNhap);
         if (daDangNhap) {
-            napBangSaoLuu();
+            taiDanhSachBanSaoLuu();
         }
     }
 
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnSaoLuuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaoLuuActionPerformed
+        boolean ghiDeFileSaoLuu = chkResetFileSaoLuu.isSelected();
+        chayTacVuVaTaiLaiDanhSach(
+                () -> SaoLuuPhucHoiDAO.saoLuuDuLieu(nguoiDung, ghiDeFileSaoLuu),
+                "Đang sao lưu dữ liệu, vui lòng đợi...",
+                "Sao lưu dữ liệu thành công."
+        );
+    }//GEN-LAST:event_btnSaoLuuActionPerformed
+
+    private void btnPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPhucHoiActionPerformed
+        dungChinhSuaBang();
+        DefaultTableModel moHinh = (DefaultTableModel) tblBanSaoLuu.getModel();
+        BanSaoLuu banDuocChon = null;
+        int soDongTich = 0;
+
+        for (int dong = 0; dong < moHinh.getRowCount(); dong++) {
+            if (Boolean.TRUE.equals(moHinh.getValueAt(dong, 1))) {
+                soDongTich++;
+                if (moHinh.getValueAt(dong, 0) instanceof BanSaoLuu ban) {
+                    banDuocChon = ban;
+                }
+            }
+        }
+
+        if (soDongTich != 1 || banDuocChon == null) {
+            JOptionPane.showMessageDialog(
+                    pnlNoiDung,
+                    "Vui lòng tích chọn đúng một bản sao lưu để phục hồi.",
+                    "Thông báo",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int xacNhan = JOptionPane.showConfirmDialog(
+                pnlNoiDung,
+                "Bạn có chắc chắn muốn phục hồi cơ sở dữ liệu về bản sao lưu lúc "
+                        + banDuocChon.ngayGio() + "?\n"
+                        + "Dữ liệu hiện tại sẽ bị ghi đè và các kết nối đang dùng sẽ bị ngắt.",
+                "Xác nhận phục hồi",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        if (xacNhan != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        int viTri = banDuocChon.viTriTrongFile();
+        chayTacVuVaTaiLaiDanhSach(
+                () -> SaoLuuPhucHoiDAO.phucHoiDuLieu(nguoiDung, viTri),
+                "Đang phục hồi dữ liệu, vui lòng đợi...",
+                "Phục hồi dữ liệu thành công."
+        );
+    }//GEN-LAST:event_btnPhucHoiActionPerformed
+
+    private void btnXoaLichSuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaLichSuActionPerformed
+        chayTacVuVaTaiLaiDanhSach(
+                () -> SaoLuuPhucHoiDAO.xoaLichSuSaoLuu(nguoiDung),
+                "Đang xoá lịch sử sao lưu, vui lòng đợi...",
+                "Đã xoá lịch sử sao lưu."
+        );
+    }//GEN-LAST:event_btnXoaLichSuActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
     private void capNhatTrangThaiDieuKhien(boolean choPhep) {
-        boolean bat = choPhep && !dangXuLy && nguoiDung != null && nguoiDung.coKetNoi();
+        boolean bat = choPhep && !dangXuLy && nguoiDung != null && nguoiDung.coThongTinDangNhap();
         btnSaoLuu.setEnabled(bat);
         btnPhucHoi.setEnabled(bat);
         btnXoaLichSu.setEnabled(bat);
@@ -80,7 +146,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         }
     }
 
-    private void doDuLieuVaoBang(List<BanSaoLuu> danhSach) {
+    private void hienThiDanhSachBanSaoLuu(List<BanSaoLuu> danhSach) {
         DefaultTableModel moHinh = (DefaultTableModel) tblBanSaoLuu.getModel();
         moHinh.setRowCount(0);
         for (BanSaoLuu ban : danhSach) {
@@ -115,8 +181,8 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         return hopThoai;
     }
 
-    private void chayTrongSwingWorker(CongViecSQL congViec, String thongBaoDangXuLy, String thongBaoThanhCong) {
-        if (dangXuLy || nguoiDung == null || !nguoiDung.coKetNoi()) {
+    private void chayTacVuVaTaiLaiDanhSach(CongViecSQL congViec, String thongBaoDangXuLy, String thongBaoThanhCong) {
+        if (dangXuLy || nguoiDung == null || !nguoiDung.coThongTinDangNhap()) {
             return;
         }
         dungChinhSuaBang();
@@ -144,7 +210,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
                         hopThoai.dispose();
                     }
                     List<BanSaoLuu> danhSach = get();
-                    doDuLieuVaoBang(danhSach);
+                    hienThiDanhSachBanSaoLuu(danhSach);
                     if (thongBaoThanhCong != null && !thongBaoThanhCong.isEmpty()) {
                         JOptionPane.showMessageDialog(
                                 pnlNoiDung,
@@ -180,14 +246,14 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         }
     }
 
-    private void napBangSaoLuu() {
-        chayTrongSwingWorker(null, null, null);
+    private void taiDanhSachBanSaoLuu() {
+        chayTacVuVaTaiLaiDanhSach(null, null, null);
     }
 
     private void dinhDangBangSaoLuu() {
         DefaultTableModel moHinh = (DefaultTableModel) tblBanSaoLuu.getModel();
         moHinh.addTableModelListener(e -> {
-            if (dangCapNhatChonBanSaoLuu
+            if (dangBoChonCacBanSaoLuuKhac
                     || e.getType() != TableModelEvent.UPDATE
                     || e.getColumn() != 1
                     || e.getFirstRow() < 0
@@ -198,7 +264,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
             if (!Boolean.TRUE.equals(moHinh.getValueAt(dongDuocChon, 1))) {
                 return;
             }
-            dangCapNhatChonBanSaoLuu = true;
+            dangBoChonCacBanSaoLuuKhac = true;
             try {
                 for (int i = 0; i < moHinh.getRowCount(); i++) {
                     if (i != dongDuocChon && Boolean.TRUE.equals(moHinh.getValueAt(i, 1))) {
@@ -206,10 +272,26 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
                     }
                 }
             } finally {
-                dangCapNhatChonBanSaoLuu = false;
+                dangBoChonCacBanSaoLuuKhac = false;
             }
         });
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(SaoLuuPhucHoi.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new SaoLuuPhucHoi().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -361,83 +443,6 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnSaoLuuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaoLuuActionPerformed
-        boolean resetFile = chkResetFileSaoLuu.isSelected();
-        chayTrongSwingWorker(
-                () -> SaoLuuPhucHoiDAO.saoLuuDuLieu(nguoiDung, resetFile),
-                "Đang sao lưu dữ liệu, vui lòng đợi...",
-                "Sao lưu dữ liệu thành công."
-        );
-    }//GEN-LAST:event_btnSaoLuuActionPerformed
-
-    private void btnPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPhucHoiActionPerformed
-        dungChinhSuaBang();
-        DefaultTableModel moHinh = (DefaultTableModel) tblBanSaoLuu.getModel();
-        BanSaoLuu banDuocChon = null;
-        int soDongTich = 0;
-
-        for (int dong = 0; dong < moHinh.getRowCount(); dong++) {
-            if (Boolean.TRUE.equals(moHinh.getValueAt(dong, 1))) {
-                soDongTich++;
-                if (moHinh.getValueAt(dong, 0) instanceof BanSaoLuu ban) {
-                    banDuocChon = ban;
-                }
-            }
-        }
-
-        if (soDongTich != 1 || banDuocChon == null) {
-            JOptionPane.showMessageDialog(
-                    pnlNoiDung,
-                    "Vui lòng tích chọn đúng một bản sao lưu để phục hồi.",
-                    "Thông báo",
-                    JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        int xacNhan = JOptionPane.showConfirmDialog(
-                pnlNoiDung,
-                "Bạn có chắc chắn muốn phục hồi cơ sở dữ liệu về bản sao lưu lúc "
-                        + banDuocChon.ngayGio() + "?\n"
-                        + "Dữ liệu hiện tại sẽ bị ghi đè và các kết nối đang dùng sẽ bị ngắt.",
-                "Xác nhận phục hồi",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE
-        );
-        if (xacNhan != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        int viTri = banDuocChon.position();
-        chayTrongSwingWorker(
-                () -> SaoLuuPhucHoiDAO.phucHoiDuLieu(nguoiDung, viTri),
-                "Đang phục hồi dữ liệu, vui lòng đợi...",
-                "Phục hồi dữ liệu thành công."
-        );
-    }//GEN-LAST:event_btnPhucHoiActionPerformed
-
-    private void btnXoaLichSuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaLichSuActionPerformed
-        chayTrongSwingWorker(
-                () -> SaoLuuPhucHoiDAO.xoaLichSuSaoLuu(nguoiDung),
-                "Đang xoá lịch sử sao lưu, vui lòng đợi...",
-                "Đã xoá lịch sử sao lưu."
-        );
-    }//GEN-LAST:event_btnXoaLichSuActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(SaoLuuPhucHoi.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new SaoLuuPhucHoi().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnPhucHoi;

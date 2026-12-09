@@ -1,29 +1,21 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package session;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
-/**
- *
- * @author admin
- */
-public class sessionGiaoVien {
+public class PhienGiaoVien {
     @FunctionalInterface
-    public interface KetNoi {
-        Connection mo() throws SQLException;
+    public interface CachMoKetNoi {
+        Connection moKetNoi() throws SQLException;
     }
 
-    private final KetNoi ketNoi;
+    private final CachMoKetNoi cachMoKetNoi;
     private final String tenDangNhap;
-    public String maGV;
-    public String ho;
-    public String ten;
-    public String soDTLL;
-    public String diaChi;
+    private String maGV;
+    private String ho;
+    private String ten;
+    private String soDTLL;
+    private String diaChi;
 
     public String getMaGV() {
         return maGV;
@@ -69,23 +61,24 @@ public class sessionGiaoVien {
         this.diaChi = diaChi;
     }
 
-    public sessionGiaoVien() {
+    public PhienGiaoVien() {
         this("", null);
     }
 
-    public sessionGiaoVien(String tenDangNhap, KetNoi ketNoi) {
+    public PhienGiaoVien(String tenDangNhap, CachMoKetNoi cachMoKetNoi) {
         this.tenDangNhap = tenDangNhap;
-        this.ketNoi = ketNoi;
+        this.cachMoKetNoi = cachMoKetNoi;
     }
 
-    public boolean coKetNoi() {
-        return ketNoi != null;
+    /** Có thông tin đăng nhập để mở kết nối mới; không phải phép kiểm tra SQL đang online. */
+    public boolean coThongTinDangNhap() {
+        return cachMoKetNoi != null;
     }
 
     public Connection moKetNoi() throws SQLException {
-        if (!coKetNoi()) {
+        if (!coThongTinDangNhap()) {
             throw new SQLException("Vui lòng đăng nhập bằng tài khoản giảng viên.");
         }
-        return ketNoi.mo();
+        return cachMoKetNoi.moKetNoi();
     }
 }

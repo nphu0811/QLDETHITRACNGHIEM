@@ -1,40 +1,39 @@
 package quanly;
 
 import Helper.GiaoDienBang;
-
+import connectionSQLServer.QuanLyDAO;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import javax.swing.JOptionPane;
 import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 import javax.swing.text.JTextComponent;
-import connectionSQLServer.QuanLyDAO;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import javax.swing.JOptionPane;
-import javax.swing.ListSelectionModel;
-
-import session.sessionGiaoVien;
+import models.GiaoVien;
+import session.PhienGiaoVien;
 
 /**
- * Giao diện NhapGiaoVien. Nghiệp vụ sẽ được bổ sung trong các event handler.
+ * Quản lý giáo viên: nhập và kiểm tra thông tin, thêm, sửa, xóa và phục hồi.
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class NhapGiaoVien extends javax.swing.JFrame {
-    private final sessionGiaoVien nguoiDung;
-    private final DotChinhSua dot;
+    private final PhienGiaoVien nguoiDung;
+    private final ChinhSuaBang chinhSuaGiaoVien;
 
     public NhapGiaoVien() {
         this(null);
     }
 
-    public NhapGiaoVien(sessionGiaoVien nguoiDung) {
+    public NhapGiaoVien(PhienGiaoVien nguoiDung) {
         initComponents();
 
-        GiaoDienBang.apDung(tblGiaoVien, scrTblGiaoVien,
+        GiaoDienBang.apDungDinhDang(tblGiaoVien, scrTblGiaoVien,
                 new int[]{100, 160, 100, 148, 240}, new int[]{0, 3}, 1, 2, 4);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
@@ -44,7 +43,9 @@ public class NhapGiaoVien extends javax.swing.JFrame {
             @Override
             public void insertString(FilterBypass fb, int offset, String string, AttributeSet attr)
                     throws BadLocationException {
-                if (string == null) return;
+                if (string == null) {
+                    return;
+                }
                 if (string.matches("\\d*") && fb.getDocument().getLength() + string.length() <= 10) {
                     super.insertString(fb, offset, string, attr);
                 }
@@ -53,69 +54,194 @@ public class NhapGiaoVien extends javax.swing.JFrame {
             @Override
             public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
                     throws BadLocationException {
-                if (text == null) return;
+                if (text == null) {
+                    return;
+                }
                 int newLength = fb.getDocument().getLength() - length + text.length();
                 if (text.matches("\\d*") && newLength <= 10) {
                     super.replace(fb, offset, length, text, attrs);
                 }
             }
         });
-        dot = new DotChinhSua(tblGiaoVien, new DotChinhSua.Nut(btnThem, btnHieuChinh, btnXoa, btnGhi, btnPhucHoi, btnTim, txtTim),
-                this::docGiaoVien, this::dienGiaoVien, this::baoLoi,
-                List.of(txtMaGV, txtHoGV, txtTenGV, txtSoDT, txtDiaChiGV), List.of(txtMaGV), 0);
-        if (nguoiDung != null && nguoiDung.coKetNoi()) taiGiaoVien();
-        capNhatCheDo();
+        chinhSuaGiaoVien = new ChinhSuaBang(
+                tblGiaoVien,
+                new ChinhSuaBang.CacNutChucNang(btnThem, btnHieuChinh, btnXoa, btnGhi, btnPhucHoi, btnTim, txtTim),
+                this::docVaKiemTraGiaoVienTuONhap,
+                this::hienThiGiaoVienLenONhap,
+                List.of(txtMaGV, txtHoGV, txtTenGV, txtSoDT, txtDiaChiGV),
+                List.of(txtMaGV),
+                0);
+        if (nguoiDung != null && nguoiDung.coThongTinDangNhap()) {
+            taiGiaoVien();
+        }
+        capNhatTrangThaiNutVaONhap();
     }
 
-    private ArrayList<Object[]> danhSachGiaoVien = new ArrayList<>();
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
 
-    private void capNhatCheDo() {
-        dot.capNhatGiaoDien(nguoiDung != null && nguoiDung.coKetNoi());
+    private void btnThemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThemActionPerformed
+        chinhSuaGiaoVien.xuLyNutThem();
+        capNhatTrangThaiNutVaONhap();
+        txtMaGV.requestFocusInWindow();
+    }//GEN-LAST:event_btnThemActionPerformed
+
+    private void btnXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaActionPerformed
+        Object[] dong = layDuLieuDongDangChon(tblGiaoVien);
+        if (dong == null) {
+            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn giáo viên để xóa.");
+            return;
+        }
+        String ma = Objects.toString(dong[0], "");
+        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung, "Xóa " + "giáo viên " + ma + "?",
+                "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
+        if (xacNhan != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            QuanLyDAO.xoaGiaoVien(nguoiDung, ma);
+            taiGiaoVien();
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 547) {
+                JOptionPane.showMessageDialog(pnlNoiDung,
+                        "Không thể xóa giáo viên vì vẫn còn câu hỏi trong bộ đề hoặc ca thi đã đăng ký.");
+            } else {
+                baoLoi(e);
+            }
+        }
+    }//GEN-LAST:event_btnXoaActionPerformed
+
+    private void btnHieuChinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHieuChinhActionPerformed
+        chinhSuaGiaoVien.xuLyNutHieuChinh();
+        capNhatTrangThaiNutVaONhap();
+        txtHoGV.requestFocusInWindow();
+    }//GEN-LAST:event_btnHieuChinhActionPerformed
+
+    private void btnPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPhucHoiActionPerformed
+        if (chinhSuaGiaoVien.dangThemHoacSua()) {
+            chinhSuaGiaoVien.phucHoiThayDoiChuaGhi();
+        } else {
+            try {
+                QuanLyDAO.phucHoiGiaoVien(nguoiDung);
+                chinhSuaGiaoVien.ketThucSauKhiGhiThanhCong();
+                taiGiaoVien();
+            } catch (SQLException e) {
+                baoLoi(e);
+            }
+        }
+        capNhatTrangThaiNutVaONhap();
+    }//GEN-LAST:event_btnPhucHoiActionPerformed
+
+    private void btnTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTimActionPerformed
+        if (chinhSuaGiaoVien.dangThemHoacSua()) {
+            chinhSuaGiaoVien.huyThayDoiChuaGhi();
+            capNhatTrangThaiNutVaONhap();
+            return;
+        }
+        String tuKhoa = txtTim.getText().strip();
+        if (tuKhoa.isEmpty()) {
+            taiGiaoVien();
+            return;
+        }
+        try {
+            hienThiDanhSachGiaoVien(QuanLyDAO.timGiaoVien(nguoiDung, tuKhoa));
+            hienThiGiaoVienLenONhap(null);
+            capNhatTrangThaiNutVaONhap();
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+    }//GEN-LAST:event_btnTimActionPerformed
+
+    private void btnGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGhiActionPerformed
+        if (!chinhSuaGiaoVien.dangThemHoacSua()) {
+            return;
+        }
+        try {
+            chinhSuaGiaoVien.kiemTraDuLieuTruocKhiGhi();
+            if (!chinhSuaGiaoVien.xacNhanGhiDuLieu()) {
+                return;
+            }
+
+            List<GiaoVien> danhSachCanGhi = new ArrayList<>();
+            for (Object[] dong : chinhSuaGiaoVien.layCacDongCanGhi()) {
+                danhSachCanGhi.add(GiaoVien.tuDongBang(dong));
+            }
+
+            if (chinhSuaGiaoVien.dangOCheDoThemMoi()) {
+                QuanLyDAO.themGiaoVien(nguoiDung, danhSachCanGhi);
+            } else {
+                QuanLyDAO.capNhatGiaoVien(nguoiDung, danhSachCanGhi);
+            }
+
+            chinhSuaGiaoVien.ketThucSauKhiGhiThanhCong();
+            taiGiaoVien();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(pnlNoiDung, e.getMessage());
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+        capNhatTrangThaiNutVaONhap();
+    }//GEN-LAST:event_btnGhiActionPerformed
+
+    private void tblGiaoVienMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblGiaoVienMouseClicked
+        if (!chinhSuaGiaoVien.dangThemHoacSua() && tblGiaoVien.rowAtPoint(evt.getPoint()) >= 0) {
+            hienThiGiaoVienLenONhap(layDuLieuDongDangChon(tblGiaoVien));
+        }
+    }//GEN-LAST:event_tblGiaoVienMouseClicked
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
+    private ArrayList<GiaoVien> danhSachGiaoVien = new ArrayList<>();
+
+    private void capNhatTrangThaiNutVaONhap() {
+        chinhSuaGiaoVien.capNhatGiaoDien(nguoiDung != null && nguoiDung.coThongTinDangNhap());
     }
 
     private void taiGiaoVien() {
         try {
             danhSachGiaoVien = QuanLyDAO.layGiaoVien(nguoiDung);
             txtTim.setText("");
-            napBang(tblGiaoVien, danhSachGiaoVien);
-            dienGiaoVien(null);
-            capNhatCheDo();
+            hienThiDanhSachGiaoVien(danhSachGiaoVien);
+            hienThiGiaoVienLenONhap(null);
+            capNhatTrangThaiNutVaONhap();
         } catch (SQLException e) {
             baoLoi(e);
         }
     }
 
-    private void dienGiaoVien(Object[] dong) {
-        txtMaGV.setText(DotChinhSua.chuoi(dong, 0));
-        txtHoGV.setText(DotChinhSua.chuoi(dong, 1));
-        txtTenGV.setText(DotChinhSua.chuoi(dong, 2));
-        txtSoDT.setText(DotChinhSua.chuoi(dong, 3));
-        txtDiaChiGV.setText(DotChinhSua.chuoi(dong, 4));
+    private void hienThiGiaoVienLenONhap(Object[] dongTrenBang) {
+        GiaoVien giaoVien = dongTrenBang == null ? null : GiaoVien.tuDongBang(dongTrenBang);
+        txtMaGV.setText(giaoVien == null ? "" : giaoVien.maGV());
+        txtHoGV.setText(giaoVien == null ? "" : giaoVien.ho());
+        txtTenGV.setText(giaoVien == null ? "" : giaoVien.ten());
+        txtSoDT.setText(giaoVien == null ? "" : giaoVien.soDienThoai());
+        txtDiaChiGV.setText(giaoVien == null ? "" : giaoVien.diaChi());
     }
 
-    private Object[] docGiaoVien() {
-        String ma = nhap(txtMaGV, "Mã giáo viên", 8, true);
-        if (dot.dangThem() && coMa(danhSachGiaoVien, ma)) throw new IllegalArgumentException("Mã giáo viên đã có.");
-        String ho = nhap(txtHoGV, "Họ", 50, true);
-        String ten = nhap(txtTenGV, "Tên", 10, true);
-        String soDT = nhap(txtSoDT, "Số điện thoại", 10, true);
+    private Object[] docVaKiemTraGiaoVienTuONhap() {
+        String maGV = docVaKiemTraChuoiNhap(txtMaGV, "Mã giáo viên", 8, true);
+        if (chinhSuaGiaoVien.dangOCheDoThemMoi() && maGiaoVienDaTonTai(maGV)) {
+            throw new IllegalArgumentException("Mã giáo viên đã có.");
+        }
+        String ho = docVaKiemTraChuoiNhap(txtHoGV, "Họ", 50, true);
+        String ten = docVaKiemTraChuoiNhap(txtTenGV, "Tên", 10, true);
+        String soDT = docVaKiemTraChuoiNhap(txtSoDT, "Số điện thoại", 10, true);
         if (!soDT.matches("^0[35789]\\d{8}$")) {
             txtSoDT.requestFocusInWindow();
             throw new IllegalArgumentException("Số điện thoại không đúng định dạng Việt Nam (10 chữ số, bắt đầu bằng 03, 05, 07, 08 hoặc 09).");
         }
-        String diaChi = nhap(txtDiaChiGV, "Địa chỉ", 50, false);
-        return new Object[]{ma, ho, ten, soDT, diaChi};
+        String diaChi = docVaKiemTraChuoiNhap(txtDiaChiGV, "Địa chỉ", 50, false);
+        return new Object[]{maGV, ho, ten, soDT, diaChi};
     }
 
-    private void napBang(JTable bang, List<Object[]> danhSach) {
-        DefaultTableModel model = (DefaultTableModel) bang.getModel();
-        model.setRowCount(0);
-        for (Object[] dong : danhSach) {
-            model.addRow(dong);
+    private void hienThiDanhSachGiaoVien(List<GiaoVien> danhSach) {
+        DefaultTableModel duLieuBang = (DefaultTableModel) tblGiaoVien.getModel();
+        duLieuBang.setRowCount(0);
+        for (GiaoVien muc : danhSach) {
+            duLieuBang.addRow(muc.thanhDongBang());
         }
     }
 
-    private String nhap(JTextComponent oNhap, String ten, int toiDa, boolean batBuoc) {
+    private String docVaKiemTraChuoiNhap(JTextComponent oNhap, String ten, int toiDa, boolean batBuoc) {
         String giaTri = oNhap.getText().strip();
         if (giaTri.length() > toiDa || (batBuoc && giaTri.isEmpty())) {
             oNhap.requestFocusInWindow();
@@ -124,16 +250,20 @@ public class NhapGiaoVien extends javax.swing.JFrame {
         return giaTri;
     }
 
-    private boolean coMa(List<Object[]> danhSach, String ma) {
-        for (Object[] dong : danhSach) {
-            if (ma.equalsIgnoreCase(Objects.toString(dong[0], ""))) return true;
+    private boolean maGiaoVienDaTonTai(String maGV) {
+        for (GiaoVien giaoVien : danhSachGiaoVien) {
+            if (maGV.equalsIgnoreCase(giaoVien.maGV())) {
+                return true;
+            }
         }
         return false;
     }
 
-    private Object[] dongDaChon(JTable bang) {
+    private Object[] layDuLieuDongDangChon(JTable bang) {
         int viTri = bang.getSelectedRow();
-        if (viTri < 0) return null;
+        if (viTri < 0) {
+            return null;
+        }
         int dongModel = bang.convertRowIndexToModel(viTri);
         Object[] dong = new Object[bang.getModel().getColumnCount()];
         for (int cot = 0; cot < dong.length; cot++) {
@@ -150,6 +280,22 @@ public class NhapGiaoVien extends javax.swing.JFrame {
         };
         JOptionPane.showMessageDialog(pnlNoiDung, noiDung, "Thông báo", JOptionPane.ERROR_MESSAGE);
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(NhapGiaoVien.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new NhapGiaoVien().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -451,91 +597,6 @@ public class NhapGiaoVien extends javax.swing.JFrame {
         setIconImage(new javax.swing.ImageIcon(getClass().getResource("/ptit-logo.png")).getImage());
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnThemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThemActionPerformed
-        dot.them();
-        capNhatCheDo();
-        txtMaGV.requestFocusInWindow();
-    }//GEN-LAST:event_btnThemActionPerformed
-
-    private void btnXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaActionPerformed
-        Object[] dong = dongDaChon(tblGiaoVien);
-        if (dong == null) {
-            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn giáo viên để xóa.");
-            return;
-        }
-        String ma = Objects.toString(dong[0], "");
-        int xacNhan = JOptionPane.showConfirmDialog(pnlNoiDung, "Xóa " + "giáo viên " + ma + "?",
-                "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
-        if (xacNhan != JOptionPane.YES_OPTION) return;
-        try {
-            QuanLyDAO.xoaGiaoVien(nguoiDung, ma);
-            taiGiaoVien();
-        } catch (SQLException e) {
-            if (e.getErrorCode() == 547) {
-                JOptionPane.showMessageDialog(pnlNoiDung,
-                        "Không thể xóa giáo viên vì vẫn còn câu hỏi trong bộ đề hoặc ca thi đã đăng ký.");
-            } else {
-                baoLoi(e);
-            }
-        }
-    }//GEN-LAST:event_btnXoaActionPerformed
-
-    private void btnHieuChinhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHieuChinhActionPerformed
-        dot.hieuChinh();
-        capNhatCheDo();
-        txtHoGV.requestFocusInWindow();
-    }//GEN-LAST:event_btnHieuChinhActionPerformed
-
-    private void btnPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPhucHoiActionPerformed
-        dot.phucHoi(() -> QuanLyDAO.phucHoiGiaoVien(nguoiDung), this::taiGiaoVien);
-        capNhatCheDo();
-    }//GEN-LAST:event_btnPhucHoiActionPerformed
-
-    private void btnTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTimActionPerformed
-        if (dot.dangNhap()) {
-            dot.huy();
-            capNhatCheDo();
-            return;
-        }
-        String tuKhoa = txtTim.getText().strip();
-        if (tuKhoa.isEmpty()) {
-            taiGiaoVien();
-            return;
-        }
-        try {
-            napBang(tblGiaoVien, QuanLyDAO.timGiaoVien(nguoiDung, tuKhoa));
-            dienGiaoVien(null);
-            capNhatCheDo();
-        } catch (SQLException e) {
-            baoLoi(e);
-        }
-    }//GEN-LAST:event_btnTimActionPerformed
-
-    private void btnGhiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGhiActionPerformed
-        dot.ghi((thaoTac, truoc, sau) -> QuanLyDAO.ghiGiaoVien(nguoiDung, thaoTac, sau), this::taiGiaoVien);
-        capNhatCheDo();
-    }//GEN-LAST:event_btnGhiActionPerformed
-
-    private void tblGiaoVienMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblGiaoVienMouseClicked
-        if (!dot.dangNhap() && tblGiaoVien.rowAtPoint(evt.getPoint()) >= 0) {
-            dienGiaoVien(dongDaChon(tblGiaoVien));
-        }
-    }//GEN-LAST:event_tblGiaoVienMouseClicked
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(NhapGiaoVien.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new NhapGiaoVien().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel pnlNoiDung;

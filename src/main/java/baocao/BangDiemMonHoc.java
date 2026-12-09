@@ -1,115 +1,147 @@
 package baocao;
 
-import Helper.GiaoDienBang;
-
 import Helper.DateHelper;
+import Helper.GiaoDienBang;
+import connectionSQLServer.QuanLyDAO;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.Date;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JComboBox;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import models.CaThiQuanLy;
+import models.DiemMonHoc;
+import models.LopHoc;
+import models.MonHoc;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import net.sf.jasperreports.view.JasperViewer;
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.JComboBox;
-import javax.swing.table.DefaultTableModel;
-import connectionSQLServer.QuanLyDAO;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
-import javax.swing.JOptionPane;
-
-import session.sessionGiaoVien;
-import trangchu.TrangChuGV;
+import session.PhienGiaoVien;
 
 /**
- * Giao diện BangDiemMonHoc. Nghiệp vụ sẽ được bổ sung trong các event handler.
+ * Xem và in bảng điểm của một lớp, môn học và lần thi.
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class BangDiemMonHoc extends javax.swing.JFrame {
-    private final sessionGiaoVien nguoiDung;
+    private final PhienGiaoVien nguoiDung;
 
     public BangDiemMonHoc() {
         this(null);
     }
 
-    public BangDiemMonHoc(sessionGiaoVien nguoiDung) {
+    public BangDiemMonHoc(PhienGiaoVien nguoiDung) {
         initComponents();
 
-        GiaoDienBang.apDung(tblBangDiem, scrTblBangDiem,
+        GiaoDienBang.apDungDinhDang(tblBangDiem, scrTblBangDiem,
                 new int[]{128, 180, 110, 132, 88, 88}, new int[]{0, 3, 4, 5}, 1, 2);
         this.nguoiDung = nguoiDung;
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
 
-        boolean daDangNhap = nguoiDung != null && nguoiDung.coKetNoi();
+        boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
         btnXemBangDiem.setEnabled(daDangNhap);
         btnIn.setEnabled(false);
         if (daDangNhap) {
             try {
-                napCombo(cboLop, QuanLyDAO.layLop(nguoiDung), "Chọn lớp");
-                napCombo(cboMonHoc, QuanLyDAO.layDanhMucMonHoc(nguoiDung), "Chọn môn học");
+                hienThiDanhMucLenComboBox(cboLop, QuanLyDAO.layLop(nguoiDung).stream().map(LopHoc::thanhDongBang).toList(), "Chọn lớp");
+                hienThiDanhMucLenComboBox(cboMonHoc, QuanLyDAO.layMonHoc(nguoiDung).stream().map(MonHoc::thanhDongBang).toList(), "Chọn môn học");
             } catch (SQLException e) {
                 baoLoi(e);
             }
         }
     }
 
-    record BaoCao(String maLop, String maMon, String lop, String mon, String lan, List<Object[]> diem) {
+    record DuLieuBaoCaoBangDiem(String maLop, String maMon, String tenLop, String tenMon, String lanThi, List<DiemMonHoc> danhSachDiem) {
     }
 
-    private BaoCao baoCao;
+    private DuLieuBaoCaoBangDiem baoCao;
 
-    BangDiemMonHoc(sessionGiaoVien nguoiDung, BaoCao baoCao) {
+    BangDiemMonHoc(PhienGiaoVien nguoiDung, DuLieuBaoCaoBangDiem baoCao) {
         this(nguoiDung);
         if (baoCao != null) {
             chonMa(cboLop, baoCao.maLop());
             chonMa(cboMonHoc, baoCao.maMon());
-            cboLanThi.setSelectedItem(baoCao.lan());
+            cboLanThi.setSelectedItem(baoCao.lanThi());
             hienThiBangDiem(baoCao);
         }
     }
 
-    private void hienThiBangDiem(BaoCao duLieu) {
-        baoCao = duLieu;
-        ArrayList<Object[]> danhSach = new ArrayList<>();
-        for (Object[] dong : duLieu.diem()) {
-            String ngayThi = dong[4] == null ? "Chưa thi" : DateHelper.dinhDang((Date) dong[4]);
-            danhSach.add(new Object[]{dong[0], dong[1], dong[2],
-                ngayThi, duLieu.lan(),dong[5]});
-        }
-        DefaultTableModel model = (DefaultTableModel) tblBangDiem.getModel();
-        model.setRowCount(0);
-        for (Object[] dong : danhSach) {
-            model.addRow(dong);
-        }
-        txtTenLop.setText(duLieu.lop());
-        txtTenMonHoc.setText(duLieu.mon());
-        txtSoSinhVien.setText(String.valueOf(danhSach.size()));
-        boolean hienNut = !danhSach.isEmpty();
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
 
-        btnIn.setEnabled(hienNut);
+    private void btnXemBangDiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXemBangDiemActionPerformed
+        String maLop = maDaChon(cboLop);
+        String maMon = maDaChon(cboMonHoc);
+        if (maLop.isEmpty() || maMon.isEmpty()) {
+            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn lớp và môn học.");
+            return;
+        }
+        String lan = (String) cboLanThi.getSelectedItem();
+        try {
+            ArrayList<DiemMonHoc> diem = QuanLyDAO.layBangDiemMonHoc(nguoiDung,
+                    maLop, maMon, Integer.parseInt(lan));
+            hienThiBangDiem(new DuLieuBaoCaoBangDiem(maLop, maMon, cboLop.getSelectedItem().toString(),
+                    cboMonHoc.getSelectedItem().toString(), lan, diem));
+        } catch (SQLException e) {
+            baoLoi(e);
+        }
+    }//GEN-LAST:event_btnXemBangDiemActionPerformed
+
+    private void btnInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInActionPerformed
+        if (baoCao == null || baoCao.danhSachDiem().isEmpty() || tblBangDiem.getRowCount() == 0) {
+            return;
+        }
+        try {
+            String ngayThi = timNgayThiCuaBaoCao();
+            Map<String, Object> thamSo = taoThamSoBaoCao(ngayThi);
+            JasperPrint banIn = taoBanIn(thamSo);
+            moCuaSoXemBanIn(banIn);
+        } catch (SQLException e) {
+            baoLoi(e);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(pnlNoiDung, "Không in được bảng điểm: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnInActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
+    private void hienThiBangDiem(DuLieuBaoCaoBangDiem duLieu) {
+        baoCao = duLieu;
+        DefaultTableModel duLieuBang = (DefaultTableModel) tblBangDiem.getModel();
+        duLieuBang.setRowCount(0);
+        for (DiemMonHoc diem : duLieu.danhSachDiem()) {
+            String ngayThi = diem.ngayThi() == null ? "Chưa thi" : DateHelper.dinhDang(diem.ngayThi());
+            duLieuBang.addRow(new Object[]{diem.maSV(), diem.ho(), diem.ten(),
+                    ngayThi, duLieu.lanThi(), diem.diem()});
+        }
+        txtTenLop.setText(duLieu.tenLop());
+        txtTenMonHoc.setText(duLieu.tenMon());
+        txtSoSinhVien.setText(String.valueOf(duLieu.danhSachDiem().size()));
+        btnIn.setEnabled(!duLieu.danhSachDiem().isEmpty());
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private void napCombo(JComboBox combo, List<Object[]> danhSach, String goiY) {
-        DefaultComboBoxModel<LuaChon> model = new DefaultComboBoxModel<>();
-        model.addElement(new LuaChon("", goiY));
+    private void hienThiDanhMucLenComboBox(JComboBox combo, List<Object[]> danhSach, String goiY) {
+        DefaultComboBoxModel<MucDanhMuc> model = new DefaultComboBoxModel<>();
+        model.addElement(new MucDanhMuc("", goiY));
         for (Object[] dong : danhSach) {
             String ma = Objects.toString(dong[0], "");
             String ten = Objects.toString(dong[1], "");
-            model.addElement(new LuaChon(ma, ten.isEmpty() ? ma : ma + " - " + ten));
+            model.addElement(new MucDanhMuc(ma, ten.isEmpty() ? ma : ma + " - " + ten));
         }
         combo.setModel(model);
     }
 
-    private record LuaChon(String ma, String ten) {
+    private record MucDanhMuc(String ma, String ten) {
         @Override
         public String toString() {
             return ten;
@@ -117,12 +149,12 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
     }
 
     private String maDaChon(JComboBox<?> combo) {
-        return combo.getSelectedItem() instanceof LuaChon muc ? muc.ma() : "";
+        return combo.getSelectedItem() instanceof MucDanhMuc muc ? muc.ma() : "";
     }
 
     private void chonMa(JComboBox<?> combo, String ma) {
         for (int i = 0; i < combo.getItemCount(); i++) {
-            if (combo.getItemAt(i) instanceof LuaChon muc && muc.ma().equalsIgnoreCase(ma)) {
+            if (combo.getItemAt(i) instanceof MucDanhMuc muc && muc.ma().equalsIgnoreCase(ma)) {
                 combo.setSelectedIndex(i);
                 return;
             }
@@ -138,6 +170,106 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
         };
         JOptionPane.showMessageDialog(pnlNoiDung, noiDung, "Thông báo", JOptionPane.ERROR_MESSAGE);
     }
+
+    private static volatile JasperReport cachedBangDiemReport;
+
+    private static JasperReport layMauBaoCao() throws Exception {
+        JasperReport report = cachedBangDiemReport;
+        if (report != null) {
+            return report;
+        }
+        synchronized (BangDiemMonHoc.class) {
+            if (cachedBangDiemReport == null) {
+                try (InputStream mauBaoCao = BangDiemMonHoc.class.getResourceAsStream("/Helper/BangDiemMonHoc.jrxml")) {
+                    if (mauBaoCao == null) {
+                        return null;
+                    }
+                    cachedBangDiemReport = JasperCompileManager.compileReport(mauBaoCao);
+                }
+            }
+            return cachedBangDiemReport;
+        }
+    }
+
+    private String timNgayThiCuaBaoCao() throws SQLException {
+        int lanThi = Integer.parseInt(baoCao.lanThi());
+        for (CaThiQuanLy caThi : QuanLyDAO.layCaThi(nguoiDung)) {
+            boolean dungLop = baoCao.maLop().equalsIgnoreCase(caThi.maLop().trim());
+            boolean dungMon = baoCao.maMon().equalsIgnoreCase(caThi.maMH().trim());
+            if (dungLop && dungMon && caThi.lanThi() == lanThi) {
+                return caThi.ngayThi() == null ? "Chưa có ngày thi" : DateHelper.dinhDang(caThi.ngayThi());
+            }
+        }
+        return "Chưa có lịch thi";
+    }
+
+    private Map<String, Object> taoThamSoBaoCao(String ngayThi) {
+        String tenNguoiLap = nguoiDung == null ? ""
+                : (Objects.toString(nguoiDung.getHo(), "") + " " + Objects.toString(nguoiDung.getTen(), "")).strip();
+        Map<String, Object> thamSo = new HashMap<>();
+        thamSo.put("MA_LOP", baoCao.maLop());
+        thamSo.put("MA_MH", baoCao.maMon());
+        thamSo.put("LAN", Integer.parseInt(baoCao.lanThi()));
+        thamSo.put("TEN_LOP", baoCao.tenLop());
+        thamSo.put("TEN_MON", baoCao.tenMon());
+        thamSo.put("NGAY_THI", ngayThi);
+        thamSo.put("NGUOI_LAP", tenNguoiLap);
+        thamSo.put("GIAO_VIEN", tenNguoiLap);
+        return thamSo;
+    }
+
+    private JasperPrint taoBanIn(Map<String, Object> thamSo) throws Exception {
+        JasperReport mauBaoCao = layMauBaoCao();
+        if (mauBaoCao == null) {
+            throw new IllegalStateException("Không tìm thấy mẫu báo cáo /Helper/BangDiemMonHoc.jrxml");
+        }
+        if (nguoiDung != null && nguoiDung.coThongTinDangNhap()) {
+            try (Connection ketNoi = nguoiDung.moKetNoi()) {
+                return JasperFillManager.fillReport(mauBaoCao, thamSo, ketNoi);
+            }
+        }
+        return JasperFillManager.fillReport(mauBaoCao, thamSo, taoDuLieuInTuDanhSach());
+    }
+
+    private JRMapCollectionDataSource taoDuLieuInTuDanhSach() {
+        Collection<Map<String, ?>> duLieu = new ArrayList<>();
+        for (DiemMonHoc diem : baoCao.danhSachDiem()) {
+            Map<String, Object> banGhi = new HashMap<>();
+            banGhi.put("MASV", diem.maSV());
+            banGhi.put("HO", diem.ho());
+            banGhi.put("TEN", diem.ten());
+            banGhi.put("NGAYSINH", diem.ngaySinh());
+            banGhi.put("NGAYTHI", diem.ngayThi());
+            banGhi.put("DIEM", diem.diem());
+            duLieu.add(banGhi);
+        }
+        return new JRMapCollectionDataSource(duLieu);
+    }
+
+    private void moCuaSoXemBanIn(JasperPrint banIn) {
+        JasperViewer cuaSoBanIn = new JasperViewer(banIn, false);
+        cuaSoBanIn.setTitle("PTIT | BẢNG ĐIỂM THI KẾT THÚC MÔN");
+        cuaSoBanIn.setSize(950, 750);
+        cuaSoBanIn.setLocationRelativeTo(pnlNoiDung);
+        cuaSoBanIn.setFitPageZoomRatio();
+        cuaSoBanIn.setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(BangDiemMonHoc.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new BangDiemMonHoc().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -399,132 +531,6 @@ public class BangDiemMonHoc extends javax.swing.JFrame {
         setIconImage(new javax.swing.ImageIcon(getClass().getResource("/ptit-logo.png")).getImage());
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnXemBangDiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXemBangDiemActionPerformed
-        String maLop = maDaChon(cboLop);
-        String maMon = maDaChon(cboMonHoc);
-        if (maLop.isEmpty() || maMon.isEmpty()) {
-            JOptionPane.showMessageDialog(pnlNoiDung, "Vui lòng chọn lớp và môn học.");
-            return;
-        }
-        String lan = (String) cboLanThi.getSelectedItem();
-        try {
-            ArrayList<Object[]> diem = QuanLyDAO.layBangDiemMonHoc(nguoiDung,
-                    maLop, maMon, Integer.parseInt(lan));
-            hienThiBangDiem(new BaoCao(maLop, maMon, cboLop.getSelectedItem().toString(),
-                    cboMonHoc.getSelectedItem().toString(), lan, diem));
-        } catch (SQLException e) {
-            baoLoi(e);
-        }
-    }//GEN-LAST:event_btnXemBangDiemActionPerformed
-
-    private static volatile JasperReport cachedBangDiemReport;
-
-    private static JasperReport layMauBaoCao() throws Exception {
-        JasperReport report = cachedBangDiemReport;
-        if (report != null) return report;
-        synchronized (BangDiemMonHoc.class) {
-            if (cachedBangDiemReport == null) {
-                try (InputStream mauBaoCao = BangDiemMonHoc.class.getResourceAsStream("/Helper/BangDiemMonHoc.jrxml")) {
-                    if (mauBaoCao == null) return null;
-                    cachedBangDiemReport = JasperCompileManager.compileReport(mauBaoCao);
-                }
-            }
-            return cachedBangDiemReport;
-        }
-    }
-
-    private void btnInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInActionPerformed
-        if (baoCao == null || baoCao.diem().isEmpty() || tblBangDiem.getRowCount() == 0) return;
-
-        String ngayThi = "Chưa có lịch thi";
-        int lanThi = Integer.parseInt(baoCao.lan());
-
-        try {
-            for (Object[] ca : QuanLyDAO.layCaThi(nguoiDung)) {
-                boolean dungLop = baoCao.maLop().equalsIgnoreCase(
-                        Objects.toString(ca[1], "").trim());
-
-                boolean dungMon = baoCao.maMon().equalsIgnoreCase(
-                        Objects.toString(ca[2], "").trim());
-
-                boolean dungLan = ((Number) ca[5]).intValue() == lanThi;
-
-                if (dungLop && dungMon && dungLan) {
-                    Date ngay = (Date) ca[4];
-                    ngayThi = ngay == null
-                            ? "Chưa có ngày thi"
-                            : DateHelper.dinhDang(ngay);
-                    break;
-                }
-            }
-        } catch (SQLException e) {
-            baoLoi(e);
-            return;
-        }
-        String tenNguoiLap = nguoiDung != null
-                ? (Objects.toString(nguoiDung.getHo(), "") + " " + Objects.toString(nguoiDung.getTen(), "")).strip()
-                : "";
-
-        Map<String, Object> thamSo = new HashMap<>();
-        thamSo.put("MA_LOP", baoCao.maLop());
-        thamSo.put("MA_MH", baoCao.maMon());
-        thamSo.put("LAN", Integer.parseInt(baoCao.lan()));
-        thamSo.put("TEN_LOP", baoCao.lop());
-        thamSo.put("TEN_MON", baoCao.mon());
-        thamSo.put("NGAY_THI", ngayThi);
-        thamSo.put("NGUOI_LAP", tenNguoiLap);
-        thamSo.put("GIAO_VIEN", tenNguoiLap);
-
-        try {
-            JasperReport report = layMauBaoCao();
-            if (report == null) {
-                JOptionPane.showMessageDialog(pnlNoiDung, "Không tìm thấy mẫu báo cáo /Helper/BangDiemMonHoc.jrxml");
-                return;
-            }
-            JasperPrint banIn;
-            if (nguoiDung != null && nguoiDung.coKetNoi()) {
-                try (Connection ketNoi = nguoiDung.moKetNoi()) {
-                    banIn = JasperFillManager.fillReport(report, thamSo, ketNoi);
-                }
-            } else {
-                Collection<Map<String, ?>> duLieu = new ArrayList<>();
-                for (Object[] dong : baoCao.diem()) {
-                    Map<String, Object> banGhi = new HashMap<>();
-                    banGhi.put("MASV", dong[0]);
-                    banGhi.put("HO", dong[1]);
-                    banGhi.put("TEN", dong[2]);
-                    banGhi.put("NGAYSINH", dong[3]);
-                    banGhi.put("NGAYTHI", dong[4]);
-                    banGhi.put("DIEM", dong[5] instanceof Number n ? n.doubleValue() : null);
-                    duLieu.add(banGhi);
-                }
-                banIn = JasperFillManager.fillReport(report, thamSo, new JRMapCollectionDataSource(duLieu));
-            }
-            JasperViewer viewer = new JasperViewer(banIn, false);
-            viewer.setTitle("PTIT | BẢNG ĐIỂM THI KẾT THÚC MÔN");
-            viewer.setSize(950, 750);
-            viewer.setLocationRelativeTo(pnlNoiDung);
-            viewer.setFitPageZoomRatio();
-            viewer.setVisible(true);
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(pnlNoiDung, "Không in được bảng điểm: " + e.getMessage());
-        }
-    }//GEN-LAST:event_btnInActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(BangDiemMonHoc.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new BangDiemMonHoc().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel pnlNoiDung;

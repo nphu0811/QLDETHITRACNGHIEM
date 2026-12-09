@@ -1,29 +1,29 @@
 package thi;
 
-import session.sessionSinhVien;
-import models.BaiThi;
 import connectionSQLServer.ThiDAO;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
+import models.BaiThi;
+import session.PhienSinhVien;
 import trangchu.TrangChuSV;
 
 /**
- * Giao diện KetQuaThi. Nghiệp vụ sẽ được bổ sung trong các event handler.
+ * Hiển thị kết quả bài thi đã nộp và mở chi tiết đáp án.
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class KetQuaThi extends javax.swing.JFrame {
-    private final sessionSinhVien nguoiDung;
+    private final PhienSinhVien nguoiDung;
     private BaiThi baiThi;
 
     public KetQuaThi() {
         this(null);
     }
 
-    public KetQuaThi(sessionSinhVien nguoiDung) {
+    public KetQuaThi(PhienSinhVien nguoiDung) {
         this(nguoiDung, null);
     }
 
-    public KetQuaThi(sessionSinhVien nguoiDung, BaiThi baiThi) {
+    public KetQuaThi(PhienSinhVien nguoiDung, BaiThi baiThi) {
         initComponents();
         this.nguoiDung = nguoiDung;
         if (nguoiDung != null) {
@@ -34,17 +34,34 @@ public class KetQuaThi extends javax.swing.JFrame {
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
         btnXemChiTiet.setEnabled(false);
-        if (baiThi != null) hienThiKetQua(baiThi);
-        else if (nguoiDung != null) taiKetQuaGanNhat();
+        if (baiThi != null) {
+            hienThiKetQua(baiThi);
+        } else if (nguoiDung != null) {
+            taiKetQuaGanNhat();
+        }
     }
+
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnXemChiTietActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXemChiTietActionPerformed
+        new baocao.XemKetQua(nguoiDung, baiThi).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnXemChiTietActionPerformed
+
+    private void btnVeTrangChuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVeTrangChuActionPerformed
+        new TrangChuSV(nguoiDung).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnVeTrangChuActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
 
     private void hienThiKetQua(BaiThi baiThi) {
         this.baiThi = baiThi;
         txtMonThi.setText(baiThi.caThi.getTenMH());
-        txtNgayThi.setText(baiThi.caThi.getNgaythi());
-        txtLanThi.setText(String.valueOf(baiThi.caThi.getLan()));
+        txtNgayThi.setText(baiThi.caThi.getNgayThi());
+        txtLanThi.setText(String.valueOf(baiThi.caThi.getLanThi()));
         txtSoCauDung.setText(String.valueOf(baiThi.soCauDung));
-        txtTongSoCau.setText(String.valueOf(baiThi.cauHoi.size()));
+        txtTongSoCau.setText(String.valueOf(baiThi.danhSachCauHoi.size()));
         lblDiem.setText(String.format(java.util.Locale.US, "%.2f / 10", baiThi.diem));
         btnXemChiTiet.setEnabled(true);
     }
@@ -53,12 +70,14 @@ public class KetQuaThi extends javax.swing.JFrame {
         new SwingWorker<BaiThi, Void>() {
             @Override
             protected BaiThi doInBackground() throws java.sql.SQLException {
-                return ThiDAO.xem(nguoiDung);
+                return ThiDAO.xemBaiThiDaNop(nguoiDung);
             }
 
             @Override
             protected void done() {
-                if (!isDisplayable()) return;
+                if (!isDisplayable()) {
+                    return;
+                }
                 try {
                     hienThiKetQua(get());
                 } catch (Exception e) {
@@ -68,6 +87,22 @@ public class KetQuaThi extends javax.swing.JFrame {
             }
         }.execute();
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(KetQuaThi.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new KetQuaThi().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -382,30 +417,6 @@ public class KetQuaThi extends javax.swing.JFrame {
         setIconImage(new javax.swing.ImageIcon(getClass().getResource("/ptit-logo.png")).getImage());
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnXemChiTietActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXemChiTietActionPerformed
-        new baocao.XemKetQua(nguoiDung, baiThi).setVisible(true);
-        dispose();
-    }//GEN-LAST:event_btnXemChiTietActionPerformed
-
-    private void btnVeTrangChuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVeTrangChuActionPerformed
-        new TrangChuSV(nguoiDung).setVisible(true);
-        dispose();
-    }//GEN-LAST:event_btnVeTrangChuActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(KetQuaThi.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new KetQuaThi().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel pnlNoiDung;

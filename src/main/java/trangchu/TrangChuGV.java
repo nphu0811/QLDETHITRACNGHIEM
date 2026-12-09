@@ -11,20 +11,19 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
-import session.sessionGiaoVien;
-
+import session.PhienGiaoVien;
 
 public class TrangChuGV extends javax.swing.JFrame {
     private static final String MENU_GIAO_VIEN = "menuGiaoVien";
 
-    private final sessionGiaoVien nguoiDung;
-    private JFrame formDangMo;
+    private final PhienGiaoVien nguoiDung;
+    private JFrame formDangHienThi;
 
     public TrangChuGV() {
         this(null);
     }
 
-    public TrangChuGV(sessionGiaoVien nguoiDung) {
+    public TrangChuGV(PhienGiaoVien nguoiDung) {
         initComponents();
         this.nguoiDung = nguoiDung;
         connectionSQLServer.QuanLyDAO.xoaLichSuPhucHoi(nguoiDung);
@@ -52,18 +51,71 @@ public class TrangChuGV extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnMonHocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMonHocActionPerformed
+        moManHinhChucNang(new quanly.NhapMonHoc(nguoiDung));
+    }//GEN-LAST:event_btnMonHocActionPerformed
+
+    private void btnLopSinhVienActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopSinhVienActionPerformed
+        moManHinhChucNang(new quanly.NhapLopSinhVien(nguoiDung));
+    }//GEN-LAST:event_btnLopSinhVienActionPerformed
+
+    private void btnGiaoVienActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGiaoVienActionPerformed
+        moManHinhChucNang(new quanly.NhapGiaoVien(nguoiDung));
+    }//GEN-LAST:event_btnGiaoVienActionPerformed
+
+    private void btnBoDeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBoDeActionPerformed
+        moManHinhChucNang(new quanly.NhapBoDe(nguoiDung));
+    }//GEN-LAST:event_btnBoDeActionPerformed
+
+    private void btnChuanBiThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnChuanBiThiActionPerformed
+        moManHinhChucNang(new quanly.ChuanBiThi(nguoiDung));
+    }//GEN-LAST:event_btnChuanBiThiActionPerformed
+
+    private void btnBangDiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBangDiemActionPerformed
+        moManHinhChucNang(new baocao.BangDiemMonHoc(nguoiDung));
+    }//GEN-LAST:event_btnBangDiemActionPerformed
+
+    private void btnTaoTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaoTaiKhoanActionPerformed
+        moManHinhChucNang(new taikhoan.TaoTaiKhoan(nguoiDung));
+    }//GEN-LAST:event_btnTaoTaiKhoanActionPerformed
+
+    private void btnDoiMatKhauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDoiMatKhauActionPerformed
+        moManHinhChucNang(new taikhoan.DoiMatKhau(nguoiDung));
+    }//GEN-LAST:event_btnDoiMatKhauActionPerformed
+
+    private void btnSaoLuuPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaoLuuPhucHoiActionPerformed
+        moManHinhChucNang(new hethong.SaoLuuPhucHoi(nguoiDung));
+    }//GEN-LAST:event_btnSaoLuuPhucHoiActionPerformed
+
+    private void btnDangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDangXuatActionPerformed
+        dangXuatTu(this);
+    }//GEN-LAST:event_btnDangXuatActionPerformed
+
+    private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThoatActionPerformed
+        connectionSQLServer.QuanLyDAO.xoaLichSuPhucHoi(nguoiDung);
+        System.exit(0);
+    }//GEN-LAST:event_btnThoatActionPerformed
+
+    private void btnTrangChuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTrangChuActionPerformed
+        hienThiTrangChu();
+    }//GEN-LAST:event_btnTrangChuActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
+
     public static void moFormCon(JFrame formHienTai, JFrame formMoi) {
-        TrangChuGV trangChu = timTrangChu(formHienTai);
+        TrangChuGV trangChu = timTrangChuChuaForm(formHienTai);
         if (trangChu != null) {
-            trangChu.hienThiForm(formMoi);
+            trangChu.moManHinhChucNang(formMoi);
         } else {
             formMoi.setVisible(true);
             formHienTai.dispose();
         }
     }
 
-    public static void veTrangChuTu(JFrame formHienTai, sessionGiaoVien nguoiDung) {
-        TrangChuGV trangChu = timTrangChu(formHienTai);
+    public static void veTrangChuTu(JFrame formHienTai, PhienGiaoVien nguoiDung) {
+        TrangChuGV trangChu = timTrangChuChuaForm(formHienTai);
         if (trangChu != null) {
             trangChu.hienThiTrangChu();
         } else {
@@ -73,7 +125,7 @@ public class TrangChuGV extends javax.swing.JFrame {
     }
 
     public static void dangXuatTu(JFrame form) {
-        TrangChuGV trangChu = timTrangChu(form);
+        TrangChuGV trangChu = timTrangChuChuaForm(form);
         if (trangChu != null) {
             connectionSQLServer.QuanLyDAO.xoaLichSuPhucHoi(trangChu.nguoiDung);
         }
@@ -85,22 +137,23 @@ public class TrangChuGV extends javax.swing.JFrame {
         }
     }
 
-    private static TrangChuGV timTrangChu(JFrame form) {
+    private static TrangChuGV timTrangChuChuaForm(JFrame form) {
         Object menu = form.getRootPane().getClientProperty(MENU_GIAO_VIEN);
         return menu instanceof TrangChuGV trangChu ? trangChu : null;
     }
 
-    private void hienThiForm(JFrame form) {
+    private void moManHinhChucNang(JFrame form) {
         dongFormDangMo();
-        formDangMo = form;
+        formDangHienThi = form;
         form.getRootPane().putClientProperty(MENU_GIAO_VIEN, this);
 
+        // Lấy nội dung của JFrame con để đặt vào vùng bên phải của trang chủ.
         Container noiDung = form.getContentPane();
         form.setContentPane(new JPanel());
         JScrollPane cuon = new JScrollPane(new NoiDungForm(noiDung));
         cuon.setBorder(null);
         cuon.getVerticalScrollBar().setUnitIncrement(20);
-        hienThiNoiDung(cuon, menuCuaForm(form));
+        hienThiNoiDung(cuon, timNutMenuCuaForm(form));
     }
 
     private void hienThiTrangChu() {
@@ -118,10 +171,10 @@ public class TrangChuGV extends javax.swing.JFrame {
     }
 
     private void dongFormDangMo() {
-        if (formDangMo != null) {
-            formDangMo.getRootPane().putClientProperty(MENU_GIAO_VIEN, null);
-            formDangMo.dispose();
-            formDangMo = null;
+        if (formDangHienThi != null) {
+            formDangHienThi.getRootPane().putClientProperty(MENU_GIAO_VIEN, null);
+            formDangHienThi.dispose();
+            formDangHienThi = null;
         }
     }
 
@@ -131,16 +184,34 @@ public class TrangChuGV extends javax.swing.JFrame {
         super.dispose();
     }
 
-    private JButton menuCuaForm(JFrame form) {
-        if (form instanceof quanly.NhapMonHoc) return btnMonHoc;
-        if (form instanceof quanly.NhapLopSinhVien) return btnLopSinhVien;
-        if (form instanceof quanly.NhapGiaoVien) return btnGiaoVien;
-        if (form instanceof quanly.NhapBoDe) return btnBoDe;
-        if (form instanceof quanly.ChuanBiThi) return btnChuanBiThi;
-        if (form instanceof baocao.BangDiemMonHoc) return btnBangDiem;
-        if (form instanceof taikhoan.TaoTaiKhoan) return btnTaoTaiKhoan;
-        if (form instanceof taikhoan.DoiMatKhau) return btnDoiMatKhau;
-        if (form instanceof hethong.SaoLuuPhucHoi) return btnSaoLuuPhucHoi;
+    private JButton timNutMenuCuaForm(JFrame form) {
+        if (form instanceof quanly.NhapMonHoc) {
+            return btnMonHoc;
+        }
+        if (form instanceof quanly.NhapLopSinhVien) {
+            return btnLopSinhVien;
+        }
+        if (form instanceof quanly.NhapGiaoVien) {
+            return btnGiaoVien;
+        }
+        if (form instanceof quanly.NhapBoDe) {
+            return btnBoDe;
+        }
+        if (form instanceof quanly.ChuanBiThi) {
+            return btnChuanBiThi;
+        }
+        if (form instanceof baocao.BangDiemMonHoc) {
+            return btnBangDiem;
+        }
+        if (form instanceof taikhoan.TaoTaiKhoan) {
+            return btnTaoTaiKhoan;
+        }
+        if (form instanceof taikhoan.DoiMatKhau) {
+            return btnDoiMatKhau;
+        }
+        if (form instanceof hethong.SaoLuuPhucHoi) {
+            return btnSaoLuuPhucHoi;
+        }
         return btnTrangChu;
     }
 
@@ -161,6 +232,55 @@ public class TrangChuGV extends javax.swing.JFrame {
             nut.putClientProperty("selected", chon);
         }
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(TrangChuGV.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new TrangChuGV().setVisible(true));
+    }
+
+    // Co giãn nội dung theo khung bên phải; form quá rộng/cao vẫn có thể cuộn.
+    private static final class NoiDungForm extends JPanel implements Scrollable {
+        private NoiDungForm(Container noiDung) {
+            super(new BorderLayout());
+            add(noiDung, BorderLayout.CENTER);
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle rect, int direction, int sign) {
+            return 20;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle rect, int direction, int sign) {
+            return direction == SwingConstants.VERTICAL ? rect.height : rect.width;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return getParent() != null && getParent().getWidth() >= getMinimumSize().width;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return getParent() != null && getParent().getHeight() >= getPreferredSize().height;
+        }
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -571,102 +691,6 @@ public class TrangChuGV extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnMonHocActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMonHocActionPerformed
-        hienThiForm(new quanly.NhapMonHoc(nguoiDung));
-    }//GEN-LAST:event_btnMonHocActionPerformed
-
-    private void btnLopSinhVienActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLopSinhVienActionPerformed
-        hienThiForm(new quanly.NhapLopSinhVien(nguoiDung));
-    }//GEN-LAST:event_btnLopSinhVienActionPerformed
-
-    private void btnGiaoVienActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGiaoVienActionPerformed
-        hienThiForm(new quanly.NhapGiaoVien(nguoiDung));
-    }//GEN-LAST:event_btnGiaoVienActionPerformed
-
-    private void btnBoDeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBoDeActionPerformed
-        hienThiForm(new quanly.NhapBoDe(nguoiDung));
-    }//GEN-LAST:event_btnBoDeActionPerformed
-
-    private void btnChuanBiThiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnChuanBiThiActionPerformed
-        hienThiForm(new quanly.ChuanBiThi(nguoiDung));
-    }//GEN-LAST:event_btnChuanBiThiActionPerformed
-
-    private void btnBangDiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBangDiemActionPerformed
-        hienThiForm(new baocao.BangDiemMonHoc(nguoiDung));
-    }//GEN-LAST:event_btnBangDiemActionPerformed
-
-    private void btnTaoTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaoTaiKhoanActionPerformed
-        hienThiForm(new taikhoan.TaoTaiKhoan(nguoiDung));
-    }//GEN-LAST:event_btnTaoTaiKhoanActionPerformed
-
-    private void btnDoiMatKhauActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDoiMatKhauActionPerformed
-        hienThiForm(new taikhoan.DoiMatKhau(nguoiDung));
-    }//GEN-LAST:event_btnDoiMatKhauActionPerformed
-
-    private void btnSaoLuuPhucHoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaoLuuPhucHoiActionPerformed
-        hienThiForm(new hethong.SaoLuuPhucHoi(nguoiDung));
-    }//GEN-LAST:event_btnSaoLuuPhucHoiActionPerformed
-
-    private void btnDangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDangXuatActionPerformed
-        dangXuatTu(this);
-    }//GEN-LAST:event_btnDangXuatActionPerformed
-
-    private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThoatActionPerformed
-        connectionSQLServer.QuanLyDAO.xoaLichSuPhucHoi(nguoiDung);
-        System.exit(0);
-    }//GEN-LAST:event_btnThoatActionPerformed
-
-    private void btnTrangChuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTrangChuActionPerformed
-        hienThiTrangChu();
-    }//GEN-LAST:event_btnTrangChuActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(TrangChuGV.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new TrangChuGV().setVisible(true));
-    }
-
-    // Co giãn nội dung theo khung bên phải; form quá rộng/cao vẫn có thể cuộn.
-    private static final class NoiDungForm extends JPanel implements Scrollable {
-        private NoiDungForm(Container noiDung) {
-            super(new BorderLayout());
-            add(noiDung, BorderLayout.CENTER);
-        }
-
-        @Override
-        public Dimension getPreferredScrollableViewportSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(Rectangle rect, int direction, int sign) {
-            return 20;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(Rectangle rect, int direction, int sign) {
-            return direction == SwingConstants.VERTICAL ? rect.height : rect.width;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            return getParent() != null && getParent().getWidth() >= getMinimumSize().width;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            return getParent() != null && getParent().getHeight() >= getPreferredSize().height;
-        }
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBangDiem;

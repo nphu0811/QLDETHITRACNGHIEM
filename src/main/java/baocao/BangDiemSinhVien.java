@@ -1,7 +1,6 @@
 package baocao;
 
 import Helper.GiaoDienBang;
-
 import connectionSQLServer.ThiDAO;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -10,7 +9,7 @@ import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import models.BaiThi;
 import models.DiemThi;
-import session.sessionSinhVien;
+import session.PhienSinhVien;
 import trangchu.TrangChuSV;
 
 /**
@@ -18,17 +17,17 @@ import trangchu.TrangChuSV;
  * Chỉnh bố cục bằng tab Design của NetBeans và giữ file .form đi kèm.
  */
 public class BangDiemSinhVien extends javax.swing.JFrame {
-    private final sessionSinhVien nguoiDung;
+    private final PhienSinhVien nguoiDung;
     private boolean dangTaiChiTiet;
 
     public BangDiemSinhVien() {
         this(null);
     }
 
-    public BangDiemSinhVien(sessionSinhVien nguoiDung) {
+    public BangDiemSinhVien(PhienSinhVien nguoiDung) {
         initComponents();
 
-        GiaoDienBang.apDung(tblBangDiem, scrTblBangDiem,
+        GiaoDienBang.apDungDinhDang(tblBangDiem, scrTblBangDiem,
                 new int[]{104, 300, 128, 88, 88}, new int[]{0, 2, 3, 4}, 1);
         this.nguoiDung = nguoiDung;
         if (nguoiDung != null) {
@@ -44,8 +43,60 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
         });
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
-        if (nguoiDung != null) taiBangDiem();
+        if (nguoiDung != null) {
+            taiBangDiem();
+        }
     }
+
+    // XỬ LÝ NÚT BẤM VÀ CHỌN DÒNG
+
+    private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
+        new TrangChuSV(nguoiDung).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnTroVeActionPerformed
+
+    private void btnXemChiTietActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXemChiTietActionPerformed
+        if (dangTaiChiTiet || nguoiDung == null) {
+            return;
+        }
+        int dong = tblBangDiem.getSelectedRow();
+        if (dong < 0) {
+            JOptionPane.showMessageDialog(this, "Chọn một bài thi để xem chi tiết.");
+            return;
+        }
+        // Sau khi sắp xếp, dòng trên màn hình có thể khác dòng trong model.
+        dong = tblBangDiem.convertRowIndexToModel(dong);
+        String maMH = tblBangDiem.getModel().getValueAt(dong, 0).toString();
+        int lan = ((Number) tblBangDiem.getModel().getValueAt(dong, 3)).intValue();
+        dangTaiChiTiet = true;
+        btnXemChiTiet.setEnabled(false);
+        lblTrangThai.setText("Đang mở chi tiết bài thi...");
+        new SwingWorker<BaiThi, Void>() {
+            @Override
+            protected BaiThi doInBackground() throws SQLException {
+                return ThiDAO.xemBaiThiDaNop(nguoiDung, maMH, lan);
+            }
+
+            @Override
+            protected void done() {
+                if (!isDisplayable()) {
+                    return;
+                }
+                try {
+                    BaiThi baiThi = get();
+                    new XemKetQua(nguoiDung, baiThi, true).setVisible(true);
+                    BangDiemSinhVien.this.dispose();
+                } catch (Exception e) {
+                    dangTaiChiTiet = false;
+                    btnXemChiTiet.setEnabled(tblBangDiem.getSelectedRow() >= 0);
+                    lblTrangThai.setText("Không mở được bài thi đã chọn. Bạn có thể thử lại.");
+                    hienThiLoi(e);
+                }
+            }
+        }.execute();
+    }//GEN-LAST:event_btnXemChiTietActionPerformed
+
+    // CÁC BƯỚC XỬ LÝ DỮ LIỆU VÀ HIỂN THỊ
 
     private void taiBangDiem() {
         lblTrangThai.setText("Đang tải bảng điểm...");
@@ -57,7 +108,9 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
 
             @Override
             protected void done() {
-                if (!isDisplayable()) return;
+                if (!isDisplayable()) {
+                    return;
+                }
                 try {
                     hienThiBangDiem(get());
                 } catch (Exception e) {
@@ -73,7 +126,7 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
         model.setRowCount(0);
         for (DiemThi diem : danhSach) {
             model.addRow(new Object[]{diem.getMaMH(), diem.getTenMH(),
-                diem.getNgayThi(), diem.getLan(), diem.getDiem()});
+                diem.getNgayThi(), diem.getLanThi(), diem.getDiem()});
         }
         lblTrangThai.setText(danhSach.isEmpty() ? "Bạn chưa có bài thi nào đã hoàn thành."
                 : "Có " + danhSach.size() + " bài thi. Chọn một bài để xem chi tiết.");
@@ -83,6 +136,22 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
         Throwable loi = e.getCause() == null ? e : e.getCause();
         JOptionPane.showMessageDialog(this, loi.getMessage());
     }
+
+    public static void main(String[] args) {
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(BangDiemSinhVien.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
+        }
+        java.awt.EventQueue.invokeLater(() -> new BangDiemSinhVien().setVisible(true));
+    }
+
+    // GIAO DIỆN NETBEANS — chỉnh bố cục bằng file .form đi kèm.
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -304,62 +373,6 @@ public class BangDiemSinhVien extends javax.swing.JFrame {
         setIconImage(new javax.swing.ImageIcon(getClass().getResource("/ptit-logo.png")).getImage());
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
-        new TrangChuSV(nguoiDung).setVisible(true);
-        dispose();
-    }//GEN-LAST:event_btnTroVeActionPerformed
-
-    private void btnXemChiTietActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXemChiTietActionPerformed
-        if (dangTaiChiTiet || nguoiDung == null) return;
-        int dong = tblBangDiem.getSelectedRow();
-        if (dong < 0) {
-            JOptionPane.showMessageDialog(this, "Chọn một bài thi để xem chi tiết.");
-            return;
-        }
-        // Sau khi sắp xếp, dòng trên màn hình có thể khác dòng trong model.
-        dong = tblBangDiem.convertRowIndexToModel(dong);
-        String maMH = tblBangDiem.getModel().getValueAt(dong, 0).toString();
-        int lan = ((Number) tblBangDiem.getModel().getValueAt(dong, 3)).intValue();
-        dangTaiChiTiet = true;
-        btnXemChiTiet.setEnabled(false);
-        lblTrangThai.setText("Đang mở chi tiết bài thi...");
-        new SwingWorker<BaiThi, Void>() {
-            @Override
-            protected BaiThi doInBackground() throws SQLException {
-                return ThiDAO.xem(nguoiDung, maMH, lan);
-            }
-
-            @Override
-            protected void done() {
-                if (!isDisplayable()) return;
-                try {
-                    BaiThi baiThi = get();
-                    new XemKetQua(nguoiDung, baiThi, true).setVisible(true);
-                    BangDiemSinhVien.this.dispose();
-                } catch (Exception e) {
-                    dangTaiChiTiet = false;
-                    btnXemChiTiet.setEnabled(tblBangDiem.getSelectedRow() >= 0);
-                    lblTrangThai.setText("Không mở được bài thi đã chọn. Bạn có thể thử lại.");
-                    hienThiLoi(e);
-                }
-            }
-        }.execute();
-    }//GEN-LAST:event_btnXemChiTietActionPerformed
-
-    public static void main(String[] args) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(BangDiemSinhVien.class.getName()).log(java.util.logging.Level.WARNING, null, ex);
-        }
-        java.awt.EventQueue.invokeLater(() -> new BangDiemSinhVien().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPanel pnlNoiDung;

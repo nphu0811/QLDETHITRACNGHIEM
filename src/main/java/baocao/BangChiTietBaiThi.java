@@ -1,7 +1,6 @@
 package baocao;
 
 import Helper.GiaoDienBang;
-import static Helper.GiaoDienBang.CHU_PHU;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
@@ -18,6 +17,7 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.TableCellRenderer;
+import static Helper.GiaoDienBang.CHU_PHU;
 
 /** Nhãn đúng/sai dành riêng cho màn hình xem lại bài đã nộp. */
 final class BangChiTietBaiThi {
@@ -27,7 +27,7 @@ final class BangChiTietBaiThi {
     private static final Color NEN_SAI = new Color(253, 234, 236);
 
     BangChiTietBaiThi(JTable bang, JScrollPane khung) {
-        GiaoDienBang.apDung(bang, khung,
+        GiaoDienBang.apDungDinhDang(bang, khung,
                 new int[]{56, 80, 320, 132, 132, 132, 132, 108, 128},
                 new int[]{0, 1, 7, 8}, 2, 3, 4, 5, 6);
         bang.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -44,7 +44,8 @@ final class BangChiTietBaiThi {
             add(nhan);
         }
 
-        @Override public Component getTableCellRendererComponent(JTable table, Object value,
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
                 boolean selected, boolean focused, int row, int column) {
             setBackground(GiaoDienBang.nenDong(table, selected, row));
             String dapAn = Objects.toString(value, "");
@@ -72,7 +73,8 @@ final class BangChiTietBaiThi {
             setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
         }
 
-        @Override protected void paintComponent(Graphics graphics) {
+        @Override
+        protected void paintComponent(Graphics graphics) {
             Graphics2D g = (Graphics2D) graphics.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g.setColor(getBackground());

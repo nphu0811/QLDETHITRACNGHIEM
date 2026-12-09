@@ -13,7 +13,7 @@ public class PreviewBaiDaThi {
         UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         var sv = ThiDAO.dangNhap(args.length > 0 ? args[0] : "001");
         if (sv == null) throw new AssertionError("Không tìm thấy sinh viên");
-        var bai = ThiDAO.xem(sv);
+        var bai = ThiDAO.xemBaiThiDaNop(sv);
         SwingUtilities.invokeAndWait(() -> {
             XemKetQua f = new XemKetQua(sv, bai);
             try {
@@ -23,7 +23,7 @@ public class PreviewBaiDaThi {
                 var g = picture.createGraphics(); c.printAll(g); c.printAll(g); g.dispose();
                 new File("target/verify-bon-van-de").mkdirs();
                 ImageIO.write(picture,"png",new File("target/verify-bon-van-de/chi-tiet-du-lieu-cu.png"));
-                System.out.println("PASS live read-only review: " + bai.cauHoi.size() + " questions; grade " + bai.diem);
+                System.out.println("PASS live read-only review: " + bai.danhSachCauHoi.size() + " questions; grade " + bai.diem);
             } catch (Exception e) { throw new RuntimeException(e); }
             finally { for (Window w : Window.getWindows()) w.dispose(); }
         });
