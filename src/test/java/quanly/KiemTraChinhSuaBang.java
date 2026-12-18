@@ -33,11 +33,15 @@ public final class KiemTraChinhSuaBang {
 
         manHinh.chinhSua.phucHoiThayDoiChuaGhi();
         kiemTra(manHinh.duLieu.getRowCount() == 3, "Undo bỏ đúng dòng vừa thêm");
+        manHinh.nhapVaChot("MH05", "Môn thứ năm");
+        canGhi = manHinh.chinhSua.layCacDongCanGhi();
+        kiemTra(canGhi.size() == 2 && "MH03".equals(canGhi.get(0)[0]) && "MH05".equals(canGhi.get(1)[0]),
+                "Chỉ ghi dòng đầu và dòng mới chốt sau Undo");
         manHinh.bang.setRowSelectionInterval(2, 2);
         manHinh.bang.getActionMap().get("boDongThemMoiKhoiBang").actionPerformed(null);
-        kiemTra(manHinh.duLieu.getRowCount() == 2, "Delete bỏ dòng mới đang chọn");
+        kiemTra(manHinh.duLieu.getRowCount() == 3, "Delete bỏ dòng mới đang chọn");
         manHinh.chinhSua.phucHoiThayDoiChuaGhi();
-        kiemTra(manHinh.duLieu.getRowCount() == 3, "Undo khôi phục dòng mới vừa bỏ");
+        kiemTra(manHinh.duLieu.getRowCount() == 4, "Undo khôi phục dòng mới vừa bỏ");
 
         manHinh.chinhSua.ketThucSauKhiGhiThanhCong();
         kiemTra(!manHinh.chinhSua.dangThemHoacSua(), "Ghi thành công trở lại chế độ xem");
@@ -55,6 +59,9 @@ public final class KiemTraChinhSuaBang {
         manHinh.oMa.setText("KHAC");
         manHinh.oTen.setText("Tên đã sửa");
         manHinh.chinhSua.xuLyNutHieuChinh();
+        manHinh.oTen.setText("Tên lần hai");
+        manHinh.chinhSua.xuLyNutHieuChinh();
+        manHinh.chinhSua.phucHoiThayDoiChuaGhi();
         Object[] sauKhiSua = manHinh.chinhSua.layCacDongCanGhi().get(0);
         Object[] truocKhiSua = manHinh.chinhSua.layDuLieuGocCuaCacDongDaSua().get(0);
         kiemTra(Arrays.equals(sauKhiSua, new Object[]{"MH02", "Tên đã sửa"}), "Không sửa cột khóa");

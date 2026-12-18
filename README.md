@@ -21,7 +21,9 @@ Trong các form Java, phần viết tay được xếp theo thứ tự: **khởi
 
 Ở chế độ xem, mỗi lần ghi hoặc xóa thành công tạo một bước trong `session/LichSuUndo` của `PhienGiaoVien`. Môn học, lớp, giáo viên, bộ đề và ca thi có các ngăn xếp riêng. Sinh viên có một ngăn xếp cho mỗi lớp. Chuyển màn hình vẫn giữ lịch sử. Đăng xuất, đóng ứng dụng hoặc phục hồi database thành công sẽ xóa lịch sử của phiên hiện tại.
 
-SQL Server ký dữ liệu trước và sau mỗi đợt ghi. Khi Undo, SP kiểm tra chữ ký, người dùng, phạm vi và dữ liệu hiện tại. Nếu có xung đột hoặc vi phạm khóa ngoại, bước đó vẫn ở đầu ngăn xếp.
+Mỗi lần chốt một dòng trong chế độ Thêm hoặc Hiệu chỉnh, `ChinhSuaBang` lưu một bước tạm. Khi Ghi thành công, Java lưu cả đợt vào một `ThaoTacUndo<T>` rồi xóa lịch sử tạm. Nếu ghi thất bại, bảng chờ vẫn giữ nguyên.
+
+Khi Phục hồi, Java đảo thêm thành xóa, xóa thành thêm và đổi chỗ dữ liệu trước/sau khi hiệu chỉnh. DAO gọi lại cùng SP nghiệp vụ. Mỗi SP trả về các dòng trước và sau thay đổi theo thứ tự khóa, bao gồm mã câu hỏi đã cấp. JDBC giữ giao dịch mở để Java đối chiếu kết quả với đợt cần phục hồi. Nếu có xung đột hoặc vi phạm khóa ngoại, cả đợt được hủy và bước đó vẫn ở đầu ngăn xếp.
 
 Các lớp dữ liệu như `LopHoc`, `SinhVien`, `GiaoVien`, `CaThiQuanLy` và `DiemMonHoc` có trường mang tên nghiệp vụ. Với Java `record`, đọc trường bằng `caThi.maLop()` hoặc `caThi.lanThi()`. `tuDongBang` và `thanhDongBang` là chỗ đổi giữa đối tượng và các cột của `JTable`. Thời gian trong `BaiThi` có hậu tố `Millis`; `CaThi.getThoiLuongPhut()` trả thời lượng theo phút, chỉ số câu Java bắt đầu từ 0.
 
@@ -80,6 +82,6 @@ Xuất lại snapshot sau thay đổi DB bằng `python tools/export_database.py
 Trên máy chủ đã có ba role `GiaoVien`, các SP sao lưu và chứng thư quản lý tài khoản, chạy lần lượt hai file dưới đây bằng tài khoản quản trị với `sqlcmd -b -f 65001`. Sao lưu trước khi nâng cấp. Dừng các bản ứng dụng cũ trong lúc chuyển phiên bản.
 
 1. `sql/migrations/20261218-tai-khoan-sao-luu.sql` bổ sung user còn thiếu theo SID, đồng bộ tạo và xóa user trong ba database và ký lại SP. Danh sách backup hiển thị mã và họ tên hiện tại của giáo viên nếu còn ánh xạ, nếu không thì dùng login gốc trong `msdb`.
-2. `sql/migrations/20261218-undo-theo-phien.sql` chuyển lịch sử sang Java và bỏ bảng `LichSuQuanLy` cùng lịch sử cũ. Chứng thư `TTN_Undo` cần database master key của hệ thống đã cài.
+2. `sql/migrations/20261218-undo-tren-java.sql` cập nhật tám SP thêm, sửa, xóa và bỏ bảng lịch sử, SP phục hồi cùng chứng thư Undo cũ. Bản này thay thế `20261218-undo-theo-phien.sql`. Nếu đã cài bản tài khoản và sao lưu thì chỉ cần chạy file thứ hai.
 
 Khi cài từ bản xuất cũ hoặc phục hồi file backup trước nâng cấp, chạy lại hai migration sau khi đã cài các thành phần trong `master` và `msdb`. Phục hồi riêng `THITRACNGHIEM` không phục hồi các login cấp máy chủ. Kiểm tra SID của các tài khoản đã tạo hoặc xóa kể từ lúc sao lưu.

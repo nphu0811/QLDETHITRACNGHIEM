@@ -1,16 +1,7 @@
 package models;
 
 // Mỗi mục trong combobox giữ cả mã môn và tên môn.
-public class MonHoc {
-
-    private String maMH;
-    private String tenMH;
-
-    public MonHoc(String maMH, String tenMH) {
-        this.maMH = maMH;
-        this.tenMH = tenMH;
-    }
-
+public record MonHoc(String maMH, String tenMH) {
     public String getMaMH() {
         return maMH;
     }

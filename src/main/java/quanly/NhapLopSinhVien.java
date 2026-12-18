@@ -19,7 +19,6 @@ import javax.swing.text.JTextComponent;
 import models.LopHoc;
 import models.SinhVien;
 import session.PhienGiaoVien;
-import session.LichSuUndo;
 
 /**
  * Quản lý lớp học và danh sách sinh viên của lớp đang chọn.
@@ -314,12 +313,10 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
     private void capNhatTrangThaiNutVaONhap() {
         boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
         chinhSuaLop.capNhatGiaoDien(daDangNhap && !chinhSuaSinhVien.dangThemHoacSua(),
-                nguoiDung != null && nguoiDung.getLichSuUndo().coThePhucHoi(
-                        new LichSuUndo.PhamVi(LichSuUndo.Bang.LOP)));
+                nguoiDung != null && nguoiDung.getLichSuUndo().lop.coThePhucHoi());
         boolean choPhepSinhVien = daDangNhap && !chinhSuaLop.dangThemHoacSua() && tblLop.getRowCount() > 0 && !lopDangChon.isEmpty();
         chinhSuaSinhVien.capNhatGiaoDien(choPhepSinhVien,
-                nguoiDung != null && nguoiDung.getLichSuUndo().coThePhucHoi(
-                        new LichSuUndo.PhamVi(LichSuUndo.Bang.SINH_VIEN, lopDangChon)));
+                nguoiDung != null && nguoiDung.getLichSuUndo().sinhVien(lopDangChon).coThePhucHoi());
         lichNgaySinh.setEnabled(choPhepSinhVien && chinhSuaSinhVien.dangThemHoacSua());
         txtNgaySinh.setEditable(false);
         txtNgaySinh.setEnabled(false);

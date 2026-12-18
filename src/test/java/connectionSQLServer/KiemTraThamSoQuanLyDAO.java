@@ -31,12 +31,14 @@ public final class KiemTraThamSoQuanLyDAO {
         kiemTraCacBangQuanLy();
         kiemTraXoaVaPhucHoi();
         kiemTraLichSuTheoPhien();
+        kiemTraUndoCaDot();
         kiemTraAnhXaDuLieuDoc();
         kiemTraLoiSQLDuocTraVeForm();
-        System.out.println("PASS QuanLyDAO: SP hiện có, mã I/U/D/R, tham số null, TVP, dữ liệu đọc và lỗi SQL.");
+        System.out.println("PASS QuanLyDAO: SP thêm, sửa, xóa và Undo theo đợt, tham số null, TVP, dữ liệu đọc và lỗi SQL.");
     }
 
     private static void kiemTraMonHoc() throws SQLException {
+        jdbc.ketQuaGhi("MH01", "Tên cũ");
         QuanLyDAO.themMonHoc(phien, List.of(new MonHoc("MH01", "Tên mới")));
         jdbc.kiemTraLenh("{call dbo.SP_ThemMonHoc(?, ?, ?)}", null, null, jdbc.bangTai(3));
         jdbc.kiemTraDong(3, "MH01", "Tên mới", null);
@@ -48,6 +50,7 @@ public final class KiemTraThamSoQuanLyDAO {
 
     private static void kiemTraCacBangQuanLy() throws SQLException {
         List<LopHoc> lop = List.of(new LopHoc("L01", "Lớp một"));
+        jdbc.ketQuaGhi("L01", "Lớp một");
         QuanLyDAO.themLop(phien, lop);
         jdbc.kiemTraLenh("{call dbo.SP_GhiLop(?, ?, ?, ?)}", "I", null, null, jdbc.bangTai(4));
         jdbc.kiemTraDong(4, "L01", "Lớp một");
@@ -55,6 +58,7 @@ public final class KiemTraThamSoQuanLyDAO {
         jdbc.kiemTraLenh("{call dbo.SP_GhiLop(?, ?, ?, ?)}", "U", null, null, jdbc.bangTai(4));
 
         List<SinhVien> sinhVien = List.of(new SinhVien("SV01", "Họ", "Tên", null, "Địa chỉ", "L01"));
+        jdbc.ketQuaGhi("SV01", "Họ", "Tên", null, "Địa chỉ", "L01");
         QuanLyDAO.themSinhVien(phien, sinhVien);
         jdbc.kiemTraLenh("{call dbo.SP_GhiSinhVien(?, ?, ?, ?, ?, ?, ?, ?)}", "I", null, null, null, null, null, null, jdbc.bangTai(8));
         jdbc.kiemTraDong(8, "SV01", "Họ", "Tên", null, "Địa chỉ", "L01");
@@ -62,6 +66,7 @@ public final class KiemTraThamSoQuanLyDAO {
         kiemTra("U".equals(jdbc.thamSo.get(1)), "Mã sửa sinh viên");
 
         List<GiaoVien> giaoVien = List.of(new GiaoVien("GV01", "Họ", "Tên", "0900000000", "Địa chỉ"));
+        jdbc.ketQuaGhi("GV01", "Họ", "Tên", "0900000000", "Địa chỉ");
         QuanLyDAO.themGiaoVien(phien, giaoVien);
         jdbc.kiemTraLenh("{call dbo.SP_GhiGiaoVien(?, ?, ?, ?, ?, ?, ?)}", "I", null, null, null, null, null, jdbc.bangTai(7));
         jdbc.kiemTraDong(7, "GV01", "Họ", "Tên", "0900000000", "Địa chỉ");
@@ -69,6 +74,7 @@ public final class KiemTraThamSoQuanLyDAO {
         kiemTra("U".equals(jdbc.thamSo.get(1)), "Mã sửa giáo viên");
 
         List<CauHoiQuanLy> cauHoi = List.of(new CauHoiQuanLy(null, "MH01", "A", "Câu hỏi", "A1", "B1", "C1", "D1", "A", "GV01"));
+        jdbc.ketQuaGhi(17, "MH01", "A", "Câu hỏi", "A1", "B1", "C1", "D1", "A", "GV01");
         QuanLyDAO.themBoDe(phien, cauHoi);
         jdbc.kiemTraLenh("{call dbo.SP_GhiBoDe(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}", "I", null, null, null, null, null, null, null, null, null, jdbc.bangTai(11));
         jdbc.kiemTraDong(11, 1, null, "MH01", "A", "Câu hỏi", "A1", "B1", "C1", "D1", "A", null);
@@ -77,6 +83,7 @@ public final class KiemTraThamSoQuanLyDAO {
 
         Date ngayThi = Date.valueOf("2030-01-01");
         List<CaThiQuanLy> caThi = List.of(new CaThiQuanLy("GV01", "L01", "MH01", "B", ngayThi, (short) 2, (short) 20, (short) 30));
+        jdbc.ketQuaGhi("GV01", "L01", "MH01", "B", Date.valueOf("2030-01-01"), (short) 2, (short) 20, (short) 30);
         QuanLyDAO.themCaThi(phien, caThi);
         jdbc.kiemTraLenh("{call dbo.SP_GhiCaThiQuanLy(?, ?, ?, ?, ?, ?, ?, ?, ?)}", "I", null, null, null, null, null, null, null, jdbc.bangTai(9));
         jdbc.kiemTraDong(9, "L01", "MH01", (short) 2, "B", ngayThi, (short) 20, (short) 30, null);
@@ -85,40 +92,47 @@ public final class KiemTraThamSoQuanLyDAO {
     }
 
     private static void kiemTraXoaVaPhucHoi() throws SQLException {
+        jdbc.ketQuaGhi("MH01", "Tên cũ");
         QuanLyDAO.xoaMonHoc(phien, "MH01", "Tên cũ");
         jdbc.kiemTraLenh("{call dbo.SP_XoaMonHoc(?, ?)}", "MH01", "Tên cũ");
         QuanLyDAO.phucHoiMonHoc(phien);
-        jdbc.kiemTraLenh("{call dbo.SP_PhucHoiMonHoc(?)}", jdbc.buoc);
+        jdbc.kiemTraLenh("{call dbo.SP_ThemMonHoc(?, ?, ?)}", null, null, jdbc.bangTai(3));
+        jdbc.ketQuaGhi("L01", "Lớp một");
         QuanLyDAO.xoaLop(phien, "L01");
         jdbc.kiemTraLenh("{call dbo.SP_GhiLop(?, ?)}", "D", "L01");
         QuanLyDAO.phucHoiLop(phien);
-        jdbc.kiemTraLenh("EXEC dbo.SP_GhiLop @ThaoTac = 'R', @Buoc = ?", jdbc.buoc);
+        jdbc.kiemTraThemLai(4, "L01");
+        jdbc.ketQuaGhi("SV01", "Họ", "Tên", null, "Địa chỉ", "L01");
         QuanLyDAO.xoaSinhVien(phien, "SV01", "L01");
         jdbc.kiemTraLenh("{call dbo.SP_GhiSinhVien(?, ?, ?)}", "D", "SV01", "L01");
         QuanLyDAO.phucHoiSinhVien(phien, "L01");
-        jdbc.kiemTraLenh("EXEC dbo.SP_GhiSinhVien @ThaoTac = 'R', @MaLop = ?, @Buoc = ?", "L01", jdbc.buoc);
+        jdbc.kiemTraThemLai(8, "SV01");
+        jdbc.ketQuaGhi("GV01", "Họ", "Tên", "0900000000", "Địa chỉ");
         QuanLyDAO.xoaGiaoVien(phien, "GV01");
         jdbc.kiemTraLenh("{call dbo.SP_GhiGiaoVien(?, ?)}", "D", "GV01");
         QuanLyDAO.phucHoiGiaoVien(phien);
-        jdbc.kiemTraLenh("EXEC dbo.SP_GhiGiaoVien @ThaoTac = 'R', @Buoc = ?", jdbc.buoc);
+        jdbc.kiemTraThemLai(7, "GV01");
+        jdbc.ketQuaGhi(17, "MH01", "A", "Câu hỏi", "A1", "B1", "C1", "D1", "A", "GV01");
         QuanLyDAO.xoaCauHoi(phien, 17);
         jdbc.kiemTraLenh("{call dbo.SP_GhiBoDe(?, ?)}", "D", 17);
         QuanLyDAO.phucHoiBoDe(phien);
-        jdbc.kiemTraLenh("EXEC dbo.SP_GhiBoDe @ThaoTac = 'R', @Buoc = ?", jdbc.buoc);
+        jdbc.kiemTraDong(11, 1, 17, "MH01", "A", "Câu hỏi", "A1", "B1", "C1", "D1", "A", null);
+        jdbc.ketQuaGhi("GV01", "L01", "MH01", "B", Date.valueOf("2030-01-01"), (short) 2, (short) 20, (short) 30);
         QuanLyDAO.xoaCaThi(phien, "L01", "MH01", 2);
         jdbc.kiemTraLenh("{call dbo.SP_GhiCaThiQuanLy(?, ?, ?, ?)}", "D", "L01", "MH01", 2);
         QuanLyDAO.phucHoiCaThi(phien);
-        jdbc.kiemTraLenh("EXEC dbo.SP_GhiCaThiQuanLy @ThaoTac = 'R', @Buoc = ?", jdbc.buoc);
+        jdbc.kiemTraDong(9, "L01", "MH01", (short) 2, "B", Date.valueOf("2030-01-01"), (short) 20, (short) 30, null);
     }
 
     private static void kiemTraLichSuTheoPhien() throws SQLException {
         PhienGiaoVien khac = new PhienGiaoVien("kiem-tra", jdbc::moKetNoi);
+        jdbc.ketQuaGhi("SV01", "Họ", "Tên", null, "Địa chỉ", "L01");
         QuanLyDAO.xoaSinhVien(khac, "SV01", "L01");
-        String lopMot = jdbc.buoc;
+        jdbc.ketQuaGhi("SV02", "Họ", "Tên", null, "Địa chỉ", "L02");
         QuanLyDAO.xoaSinhVien(khac, "SV02", "L02");
-        String lopHai = jdbc.buoc;
+        jdbc.ketQuaGhi("SV03", "Họ", "Tên", null, "Địa chỉ", "L01");
         QuanLyDAO.xoaSinhVien(khac, "SV03", "L01");
-        String moiNhat = jdbc.buoc;
+        jdbc.ketQuaGhi("GV01", "Họ", "Tên", "0900000000", "Địa chỉ");
         QuanLyDAO.xoaGiaoVien(khac, "GV01");
         jdbc.loiCanNem = new SQLException("Xung đột", "S0001", 51122);
         try {
@@ -129,12 +143,15 @@ public final class KiemTraThamSoQuanLyDAO {
         } finally {
             jdbc.loiCanNem = null;
         }
+        jdbc.ketQuaGhi("SV03", "Họ", "Tên", null, "Địa chỉ", "L01");
         QuanLyDAO.phucHoiSinhVien(khac, "L01");
-        kiemTra(moiNhat.equals(jdbc.thamSo.get(2)), "Giữ bước thất bại");
+        jdbc.kiemTraThemLai(8, "SV03");
+        jdbc.ketQuaGhi("SV01", "Họ", "Tên", null, "Địa chỉ", "L01");
         QuanLyDAO.phucHoiSinhVien(khac, "L01");
-        kiemTra(lopMot.equals(jdbc.thamSo.get(2)), "Undo theo thứ tự ngược");
+        jdbc.kiemTraThemLai(8, "SV01");
+        jdbc.ketQuaGhi("SV02", "Họ", "Tên", null, "Địa chỉ", "L02");
         QuanLyDAO.phucHoiSinhVien(khac, "L02");
-        kiemTra(lopHai.equals(jdbc.thamSo.get(2)), "Tách lịch sử theo lớp");
+        jdbc.kiemTraThemLai(8, "SV02");
         khac.getLichSuUndo().xoaTatCa();
         try {
             QuanLyDAO.phucHoiGiaoVien(khac);
@@ -142,6 +159,35 @@ public final class KiemTraThamSoQuanLyDAO {
         } catch (SQLException e) {
             kiemTra(e.getMessage().contains("Chưa có thao tác"), "Lịch sử trống sau đăng xuất");
         }
+    }
+
+    private static void kiemTraUndoCaDot() throws SQLException {
+        PhienGiaoVien gv = new PhienGiaoVien("test", jdbc::moKetNoi);
+        List<LopHoc> lop = List.of(new LopHoc("L01", "Một"), new LopHoc("L03", "Ba"));
+        jdbc.duLieuDoc = new Object[][]{{null, null, "L01", "Một"}, {null, null, "L03", "Ba"}};
+        QuanLyDAO.themLop(gv, lop);
+        jdbc.duLieuDoc = new Object[][]{{"L01", "Một", "L01", "A"}, {"L03", "Ba", "L03", "B"}};
+        QuanLyDAO.capNhatLop(gv, List.of(new LopHoc("L01", "A"), new LopHoc("L03", "B")));
+        jdbc.duLieuDoc = new Object[][]{{"L01", "A", "L01", "Một"}, {"L03", "B", "L03", "Ba"}};
+        QuanLyDAO.phucHoiLop(gv);
+        kiemTra("U".equals(jdbc.thamSo.get(1)), "Undo sửa gọi cập nhật");
+        jdbc.kiemTraDong(4, "L01", "Một");
+
+        int soLanHuy = jdbc.soLanRollback;
+        jdbc.duLieuDoc = new Object[][]{{"L01", "Một", null, null}, {"L03", "Đã đổi", null, null}};
+        try {
+            QuanLyDAO.phucHoiLop(gv);
+            throw new AssertionError("Không được xóa một dòng đã bị người khác sửa");
+        } catch (SQLException e) {
+            kiemTra(e.getErrorCode() == 51122 && jdbc.soLanRollback == soLanHuy + 1, "Rollback cả đợt");
+        }
+        jdbc.duLieuDoc[1][1] = "Ba";
+        QuanLyDAO.phucHoiLop(gv);
+        var dongXoa = jdbc.bangTai(4).getIterator();
+        kiemTra("D".equals(jdbc.thamSo.get(1)), "Undo thêm gọi xóa");
+        kiemTra("L01".equals(dongXoa.next().getValue()[0]), "Xóa dòng đầu");
+        kiemTra("L03".equals(dongXoa.next().getValue()[0]) && !dongXoa.hasNext(), "Xóa đúng hai dòng");
+        kiemTra(!gv.getLichSuUndo().lop.coThePhucHoi(), "Không tạo lịch sử khi Undo");
     }
 
     private static void kiemTraAnhXaDuLieuDoc() throws SQLException {
@@ -158,7 +204,8 @@ public final class KiemTraThamSoQuanLyDAO {
     private static void kiemTraLoiSQLDuocTraVeForm() throws SQLException {
         jdbc.loiCanNem = new SQLException("Lỗi giả", "S0001", 51101);
         try {
-            QuanLyDAO.themLop(phien, List.of(new LopHoc("L01", "Lớp")));
+            jdbc.ketQuaGhi("L01", "Lớp một");
+        QuanLyDAO.themLop(phien, List.of(new LopHoc("L01", "Lớp")));
             throw new AssertionError("DAO phải trả lỗi SQL về form");
         } catch (SQLException loi) {
             kiemTra(loi.getErrorCode() == 51101, "Giữ mã lỗi SP để form hiển thị");
@@ -175,14 +222,27 @@ public final class KiemTraThamSoQuanLyDAO {
 
     private static final class JdbcGia {
         String sql;
-        int thuTu;
-        String buoc;
+        int soLanRollback;
+
+        void ketQuaGhi(Object... dong) {
+            Object[] cap = Arrays.copyOf(dong, dong.length * 2);
+            System.arraycopy(dong, 0, cap, dong.length, dong.length);
+            duLieuDoc = new Object[][]{cap};
+        }
+
+        void kiemTraThemLai(int viTri, Object ma) {
+            kiemTra("I".equals(thamSo.get(1)), "Undo xóa phải gọi thêm");
+            Object[] dong = bangTai(viTri).getIterator().next().getValue();
+            kiemTra(ma.equals(dong[0]), "Thêm lại đúng mã " + ma);
+        }
+
         final Map<Integer, Object> thamSo = new HashMap<>();
         Object[][] duLieuDoc = new Object[0][];
         SQLException loiCanNem;
 
         Connection moKetNoi() {
             return taoProxy(Connection.class, (proxy, method, args) -> {
+                if (method.getName().equals("rollback")) soLanRollback++;
                 if (method.getName().equals("prepareCall")) {
                     sql = (String) args[0];
                     thamSo.clear();
@@ -201,10 +261,6 @@ public final class KiemTraThamSoQuanLyDAO {
                     thamSo.put((Integer) args[0], null);
                 } else if (ten.equals("executeQuery")) {
                     if (loiCanNem != null) throw loiCanNem;
-                    if (!sql.contains("SP_Lay") && !sql.contains("SP_BangDiem")) {
-                        buoc = "undo-" + ++thuTu;
-                        duLieuDoc = new Object[][]{{buoc}};
-                    }
                     return taoKetQua();
                 } else if (ten.equals("execute") && loiCanNem != null) {
                     throw loiCanNem;
@@ -217,7 +273,6 @@ public final class KiemTraThamSoQuanLyDAO {
             int[] dong = {-1};
             return taoProxy(ResultSet.class, (proxy, method, args) -> switch (method.getName()) {
                 case "next" -> ++dong[0] < duLieuDoc.length;
-                case "getNString" -> buoc;
                 case "getObject" -> duLieuDoc[dong[0]][(Integer) args[0] - 1];
                 case "getMetaData" -> taoProxy(ResultSetMetaData.class, (p, m, a) ->
                         m.getName().equals("getColumnCount") ? duLieuDoc[0].length : giaTriMacDinh(m.getReturnType()));

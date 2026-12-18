@@ -10,7 +10,6 @@ import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import models.MonHoc;
 import session.PhienGiaoVien;
-import session.LichSuUndo;
 
 /**
  * Quản lý danh mục môn học.
@@ -171,8 +170,7 @@ public class NhapMonHoc extends javax.swing.JFrame {
 
     private void capNhatTrangThaiNutVaONhap() {
         chinhSuaMonHoc.capNhatGiaoDien(nguoiDung != null && nguoiDung.coThongTinDangNhap(),
-                nguoiDung != null && nguoiDung.getLichSuUndo().coThePhucHoi(
-                        new LichSuUndo.PhamVi(LichSuUndo.Bang.MON_HOC)));
+                nguoiDung != null && nguoiDung.getLichSuUndo().monHoc.coThePhucHoi());
     }
 
     private void taiDanhSachMonHoc() {

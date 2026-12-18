@@ -4,51 +4,89 @@ import java.sql.SQLException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import models.CaThiQuanLy;
+import models.CauHoiQuanLy;
+import models.GiaoVien;
+import models.LopHoc;
+import models.MonHoc;
+import models.SinhVien;
 
-/** Mỗi lần ghi thành công trả về một bước có chữ ký SQL, kể cả khi ghi nhiều dòng. */
+/** Mỗi phiên đăng nhập giữ lịch sử đã ghi riêng cho từng bảng. */
 public final class LichSuUndo {
-    public enum Bang { MON_HOC, LOP, SINH_VIEN, GIAO_VIEN, BO_DE, CA_THI }
+    public enum Loai { THEM, HIEU_CHINH, XOA }
 
-    public record PhamVi(Bang bang, String maLop) {
-        public PhamVi(Bang bang) {
-            this(bang, "");
+    /** Một lần ghi tạo một bước. Khi thêm, danh sách trước rỗng. Khi xóa, danh sách sau rỗng. */
+    public record ThaoTacUndo<T>(Loai loai, List<T> truoc, List<T> sau) {
+        public ThaoTacUndo {
+            truoc = List.copyOf(truoc);
+            sau = List.copyOf(sau);
         }
 
-        public PhamVi {
-            maLop = bang == Bang.SINH_VIEN ? maLop.strip().toUpperCase(Locale.ROOT) : "";
+        public List<T> dongCanGhi() {
+            return loai == Loai.XOA ? truoc : sau;
+        }
+
+        public ThaoTacUndo<T> daoNguoc() {
+            Loai nguoc = switch (loai) {
+                case THEM -> Loai.XOA;
+                case HIEU_CHINH -> Loai.HIEU_CHINH;
+                case XOA -> Loai.THEM;
+            };
+            return new ThaoTacUndo<>(nguoc, sau, truoc);
         }
     }
 
     @FunctionalInterface
-    public interface LenhPhucHoi {
-        void thucHien(String buoc) throws SQLException;
+    public interface LenhGhi<T> {
+        void thucHien(ThaoTacUndo<T> thaoTac) throws SQLException;
     }
 
-    private final Map<PhamVi, Deque<String>> lichSu = new HashMap<>();
+    public static final class NganXep<T> {
+        private final Deque<ThaoTacUndo<T>> stack = new ArrayDeque<>();
 
-    public synchronized void ghiNhan(PhamVi phamVi, String buoc) {
-        lichSu.computeIfAbsent(phamVi, k -> new ArrayDeque<>()).push(buoc);
-    }
-
-    public synchronized boolean coThePhucHoi(PhamVi phamVi) {
-        return lichSu.containsKey(phamVi);
-    }
-
-    public synchronized void phucHoi(PhamVi phamVi, LenhPhucHoi lenh) throws SQLException {
-        Deque<String> stack = lichSu.get(phamVi);
-        if (stack == null) {
-            throw new SQLException("Chưa có thao tác nào để phục hồi ở bảng này.");
+        public synchronized boolean coThePhucHoi() {
+            return !stack.isEmpty();
         }
-        lenh.thucHien(stack.peek());
-        stack.pop();
-        if (stack.isEmpty()) {
-            lichSu.remove(phamVi);
+
+        public synchronized void ghiNhan(ThaoTacUndo<T> buoc) {
+            stack.push(buoc);
         }
+
+        public synchronized void phucHoi(LenhGhi<T> lenh) throws SQLException {
+            if (stack.isEmpty()) {
+                throw new SQLException("Chưa có thao tác nào để phục hồi ở bảng này.");
+            }
+            // SQL báo lỗi thì giữ bước trên đỉnh để người dùng thử lại.
+            lenh.thucHien(stack.peek().daoNguoc());
+            stack.pop();
+        }
+
+        private synchronized void xoaTatCa() {
+            stack.clear();
+        }
+    }
+
+    public final NganXep<MonHoc> monHoc = new NganXep<>();
+    public final NganXep<LopHoc> lop = new NganXep<>();
+    public final NganXep<GiaoVien> giaoVien = new NganXep<>();
+    public final NganXep<CauHoiQuanLy> boDe = new NganXep<>();
+    public final NganXep<CaThiQuanLy> caThi = new NganXep<>();
+    private final Map<String, NganXep<SinhVien>> theoLop = new HashMap<>();
+
+    public synchronized NganXep<SinhVien> sinhVien(String maLop) {
+        String khoa = maLop.strip().toUpperCase(Locale.ROOT);
+        return theoLop.computeIfAbsent(khoa, k -> new NganXep<>());
     }
 
     public synchronized void xoaTatCa() {
-        lichSu.clear();
+        monHoc.xoaTatCa();
+        lop.xoaTatCa();
+        giaoVien.xoaTatCa();
+        boDe.xoaTatCa();
+        caThi.xoaTatCa();
+        theoLop.clear();
     }
 }

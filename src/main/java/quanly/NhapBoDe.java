@@ -16,7 +16,6 @@ import javax.swing.text.JTextComponent;
 import models.CauHoiQuanLy;
 import models.MonHoc;
 import session.PhienGiaoVien;
-import session.LichSuUndo;
 
 /**
  * Quản lý câu hỏi của bộ đề theo môn học và trình độ.
@@ -181,8 +180,7 @@ public class NhapBoDe extends javax.swing.JFrame {
     private void capNhatTrangThaiNutVaONhap() {
         boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
         chinhSuaCauHoi.capNhatGiaoDien(daDangNhap,
-                nguoiDung != null && nguoiDung.getLichSuUndo().coThePhucHoi(
-                        new LichSuUndo.PhamVi(LichSuUndo.Bang.BO_DE)));
+                nguoiDung != null && nguoiDung.getLichSuUndo().boDe.coThePhucHoi());
     }
 
     private void taiBoDe() {

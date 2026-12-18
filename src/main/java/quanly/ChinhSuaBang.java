@@ -367,7 +367,7 @@ final class ChinhSuaBang {
             hienThiDongLenONhap(dongDangChinhSua);
             return;
         }
-        ThayDoiChuaGhi buoc = lichSuThayDoiChuaGhi.pollFirst();
+        ThayDoiChuaGhi buoc = lichSuThayDoiChuaGhi.peek();
         if (buoc == null) {
             if (cacNut.tim == null) {
                 huyThayDoiChuaGhi();
@@ -386,6 +386,7 @@ final class ChinhSuaBang {
             }
             hienThiDongLenONhap(buoc.dong);
         }
+        lichSuThayDoiChuaGhi.pop();
     }
 
     /** Ngăn listener chọn dòng chạy lại khi chương trình tự cập nhật bảng. */
