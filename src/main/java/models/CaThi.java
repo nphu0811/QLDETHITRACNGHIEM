@@ -1,7 +1,5 @@
 package models;
 
-import models.MonHoc;
-
 public class CaThi {
     private String maMH;
     private String tenMH;
@@ -52,10 +50,6 @@ public class CaThi {
 
     public void setLanThi(int lanThi) {
         this.lanThi = lanThi;
-    }
-
-    public int getSoCauThi() {
-        return soCauThi;
     }
 
     public void setSoCauThi(int soCauThi) {

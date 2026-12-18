@@ -51,7 +51,7 @@ public class NhapBoDe extends javax.swing.JFrame {
         boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
         if (daDangNhap) {
             try {
-                List<MonHoc> duLieu = QuanLyDAO.layDanhMucMonHoc(nguoiDung);
+                List<MonHoc> duLieu = QuanLyDAO.layMonHoc(nguoiDung);
                 DefaultComboBoxModel<MucDanhMuc> model = new DefaultComboBoxModel<>();
                 model.addElement(new MucDanhMuc("", "Chọn môn học"));
                 for (MonHoc monHoc : duLieu) {
@@ -88,7 +88,7 @@ public class NhapBoDe extends javax.swing.JFrame {
             return;
         }
         try {
-            QuanLyDAO.xoaCauHoi(nguoiDung, ((Number) dong[0]).intValue());
+            QuanLyDAO.xoaBoDe(nguoiDung, List.of(CauHoiQuanLy.tuDongBang(dong)));
             taiBoDe();
         } catch (SQLException e) {
             baoLoi(e);
@@ -146,15 +146,14 @@ public class NhapBoDe extends javax.swing.JFrame {
                 return;
             }
 
-            List<CauHoiQuanLy> danhSachCanGhi = new ArrayList<>();
-            for (Object[] dong : chinhSuaCauHoi.layCacDongCanGhi()) {
-                danhSachCanGhi.add(CauHoiQuanLy.tuDongBang(dong));
-            }
-
+            List<CauHoiQuanLy> danhSachCanGhi = chinhSuaCauHoi.layCacDongCanGhi().stream()
+                    .map(CauHoiQuanLy::tuDongBang).toList();
             if (chinhSuaCauHoi.dangOCheDoThemMoi()) {
                 QuanLyDAO.themBoDe(nguoiDung, danhSachCanGhi);
             } else {
-                QuanLyDAO.capNhatBoDe(nguoiDung, danhSachCanGhi);
+                List<CauHoiQuanLy> duLieuCu = chinhSuaCauHoi.layDuLieuGocCuaCacDongDaSua().stream()
+                        .map(CauHoiQuanLy::tuDongBang).toList();
+                QuanLyDAO.hieuChinhBoDe(nguoiDung, duLieuCu, danhSachCanGhi);
             }
 
             chinhSuaCauHoi.ketThucSauKhiGhiThanhCong();

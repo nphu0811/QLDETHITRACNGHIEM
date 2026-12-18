@@ -15,10 +15,6 @@ public final class KetNoiSQL {
                 + ";encrypt=true;trustServerCertificate=true;loginTimeout=5;socketTimeout=10000;cancelQueryTimeout=2;";
     }
 
-    public static Connection moKetNoiQuanTri() throws SQLException {
-        return DriverManager.getConnection(taoDiaChiJdbc(), "sa", "123");
-    }
-
     public static Connection moKetNoiSinhVien() throws SQLException {
         return DriverManager.getConnection(taoDiaChiJdbc(), "sv", "Hson1234@");
     }

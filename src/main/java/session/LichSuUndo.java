@@ -25,10 +25,6 @@ public final class LichSuUndo {
             sau = List.copyOf(sau);
         }
 
-        public List<T> dongCanGhi() {
-            return loai == Loai.XOA ? truoc : sau;
-        }
-
         public ThaoTacUndo<T> daoNguoc() {
             Loai nguoc = switch (loai) {
                 case THEM -> Loai.XOA;

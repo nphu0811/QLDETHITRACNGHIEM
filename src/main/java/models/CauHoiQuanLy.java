@@ -11,6 +11,11 @@ public record CauHoiQuanLy(Integer maCauHoi, String maMH, String trinhDo, String
                 (String) dong[8], (String) dong[9]);
     }
 
+    public CauHoiQuanLy voiMaCauHoi(int ma) {
+        return new CauHoiQuanLy(ma, maMH, trinhDo, noiDung, phuongAnA, phuongAnB,
+                phuongAnC, phuongAnD, dapAn, maGV);
+    }
+
     public Object[] thanhDongBang() {
         return new Object[]{maCauHoi, maMH, trinhDo, noiDung, phuongAnA,
                 phuongAnB, phuongAnC, phuongAnD, dapAn, maGV};

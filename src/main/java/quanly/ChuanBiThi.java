@@ -123,7 +123,7 @@ public class ChuanBiThi extends javax.swing.JFrame {
             return;
         }
         try {
-            QuanLyDAO.xoaCaThi(nguoiDung, caThi.maLop(), caThi.maMH(), caThi.lanThi());
+            QuanLyDAO.xoaCaThi(nguoiDung, List.of(caThi));
             taiCaThi();
         } catch (SQLException e) {
             baoLoi(e);
@@ -168,16 +168,15 @@ public class ChuanBiThi extends javax.swing.JFrame {
                 return;
             }
 
-            List<CaThiQuanLy> danhSachCanGhi = new ArrayList<>();
-            for (Object[] dong : chinhSuaCaThi.layCacDongCanGhi()) {
-                danhSachCanGhi.add(CaThiQuanLy.tuDongBang(dong));
-            }
+            List<CaThiQuanLy> danhSachCanGhi = chinhSuaCaThi.layCacDongCanGhi().stream()
+                    .map(CaThiQuanLy::tuDongBang).toList();
             kiemTraNgayThiTruocKhiGhi(danhSachCanGhi);
-
             if (chinhSuaCaThi.dangOCheDoThemMoi()) {
                 QuanLyDAO.themCaThi(nguoiDung, danhSachCanGhi);
             } else {
-                QuanLyDAO.capNhatCaThi(nguoiDung, danhSachCanGhi);
+                List<CaThiQuanLy> duLieuCu = chinhSuaCaThi.layDuLieuGocCuaCacDongDaSua().stream()
+                        .map(CaThiQuanLy::tuDongBang).toList();
+                QuanLyDAO.hieuChinhCaThi(nguoiDung, duLieuCu, danhSachCanGhi);
             }
 
             chinhSuaCaThi.ketThucSauKhiGhiThanhCong();

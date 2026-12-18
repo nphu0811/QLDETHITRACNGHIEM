@@ -98,7 +98,7 @@ public class NhapGiaoVien extends javax.swing.JFrame {
             return;
         }
         try {
-            QuanLyDAO.xoaGiaoVien(nguoiDung, ma);
+            QuanLyDAO.xoaGiaoVien(nguoiDung, List.of(GiaoVien.tuDongBang(dong)));
             taiGiaoVien();
         } catch (SQLException e) {
             if (e.getErrorCode() == 547) {
@@ -161,15 +161,14 @@ public class NhapGiaoVien extends javax.swing.JFrame {
                 return;
             }
 
-            List<GiaoVien> danhSachCanGhi = new ArrayList<>();
-            for (Object[] dong : chinhSuaGiaoVien.layCacDongCanGhi()) {
-                danhSachCanGhi.add(GiaoVien.tuDongBang(dong));
-            }
-
+            List<GiaoVien> danhSachCanGhi = chinhSuaGiaoVien.layCacDongCanGhi().stream()
+                    .map(GiaoVien::tuDongBang).toList();
             if (chinhSuaGiaoVien.dangOCheDoThemMoi()) {
                 QuanLyDAO.themGiaoVien(nguoiDung, danhSachCanGhi);
             } else {
-                QuanLyDAO.capNhatGiaoVien(nguoiDung, danhSachCanGhi);
+                List<GiaoVien> duLieuCu = chinhSuaGiaoVien.layDuLieuGocCuaCacDongDaSua().stream()
+                        .map(GiaoVien::tuDongBang).toList();
+                QuanLyDAO.hieuChinhGiaoVien(nguoiDung, duLieuCu, danhSachCanGhi);
             }
 
             chinhSuaGiaoVien.ketThucSauKhiGhiThanhCong();

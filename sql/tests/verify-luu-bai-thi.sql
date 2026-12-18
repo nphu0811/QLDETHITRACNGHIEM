@@ -111,7 +111,7 @@ DECLARE @DanhSach dbo.DongCaThiChoGhi;
 INSERT @DanhSach VALUES(N'VFY_THI',N'VFY01',2,'A',@HomNay,10,30,NULL);
 EXECUTE AS USER=N'VFYGV001';
 BEGIN TRY
- EXEC dbo.SP_GhiCaThiQuanLy @ThaoTac='I',@DanhSach=@DanhSach;
+ EXEC dbo.SP_ThemCaThi @DanhSach=@DanhSach;
  THROW 51000,N'ASSERT không tạo ca hôm nay.',1;
 END TRY BEGIN CATCH
  IF ERROR_NUMBER()<>51109 BEGIN REVERT; THROW; END;

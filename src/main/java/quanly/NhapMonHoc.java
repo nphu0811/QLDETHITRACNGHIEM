@@ -81,7 +81,7 @@ public class NhapMonHoc extends javax.swing.JFrame {
         }
 
         try {
-            QuanLyDAO.xoaMonHoc(nguoiDung, maMH, tenMH);
+            QuanLyDAO.xoaMonHoc(nguoiDung, List.of(new MonHoc(maMH, tenMH)));
             taiDanhSachMonHoc();
             txtMaMH.setText("");
             txtTenMH.setText("");
@@ -141,19 +141,14 @@ public class NhapMonHoc extends javax.swing.JFrame {
                 return;
             }
 
-            List<MonHoc> danhSachCanGhi = new ArrayList<>();
-            for (Object[] dong : chinhSuaMonHoc.layCacDongCanGhi()) {
-                danhSachCanGhi.add(MonHoc.tuDongBang(dong));
-            }
-
+            List<MonHoc> danhSachCanGhi = chinhSuaMonHoc.layCacDongCanGhi().stream()
+                    .map(MonHoc::tuDongBang).toList();
             if (chinhSuaMonHoc.dangOCheDoThemMoi()) {
                 QuanLyDAO.themMonHoc(nguoiDung, danhSachCanGhi);
             } else {
-                List<MonHoc> cacMonHocTruocKhiSua = new ArrayList<>();
-                for (Object[] dongGoc : chinhSuaMonHoc.layDuLieuGocCuaCacDongDaSua()) {
-                    cacMonHocTruocKhiSua.add(MonHoc.tuDongBang(dongGoc));
-                }
-                QuanLyDAO.capNhatMonHoc(nguoiDung, cacMonHocTruocKhiSua, danhSachCanGhi);
+                List<MonHoc> duLieuCu = chinhSuaMonHoc.layDuLieuGocCuaCacDongDaSua().stream()
+                        .map(MonHoc::tuDongBang).toList();
+                QuanLyDAO.hieuChinhMonHoc(nguoiDung, duLieuCu, danhSachCanGhi);
             }
 
             chinhSuaMonHoc.ketThucSauKhiGhiThanhCong();

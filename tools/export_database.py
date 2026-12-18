@@ -46,13 +46,24 @@ def export(database: str, output: Path) -> None:
     prefix = template[template.index("-- ========== 01."):template.index("-- ========== 06.")]
     signatures = template[template.index("-- ========== 12."):template.index("-- ========== 14.")]
     views = template[template.index("-- ========== 10."):template.index("-- ========== 11.")]
-    parts = ["""/* THITRACNGHIEM - schema, dữ liệu và SP đồng bộ ngày 2026-12-04.
+    # The local template may predate the split of the management procedures.
+    # Keep its login bootstrap, but export teacher procedure grants from this database.
+    signatures = re.sub(r"(?im)^GRANT EXECUTE ON OBJECT::\[dbo\]\.\[SP_\w+\] TO \[GiaoVien\];\s*GO\s*", "", signatures)
+    teacher_procs = query(database, """SELECT p.name FROM sys.procedures p
+        JOIN sys.database_permissions g ON g.major_id=p.object_id AND g.class=1
+        WHERE g.grantee_principal_id=USER_ID('GiaoVien') AND g.permission_name='EXECUTE'
+        AND g.state='G' AND p.schema_id=SCHEMA_ID('dbo') AND p.name LIKE 'SP[_]%' ORDER BY p.name""")
+    if not query(database, """SELECT c.name FROM sys.table_types t
+        JOIN sys.columns c ON c.object_id=t.type_table_object_id
+        WHERE t.user_type_id=TYPE_ID('dbo.DongMonHocChoGhi') AND c.name='TENCU'"""):
+        prefix = re.sub(r"(?m)^[ \t]*\[TENCU\].*\n", "", prefix)
+    parts = ["""/* THITRACNGHIEM - schema, dữ liệu và SP đồng bộ từ SQL Server.
 Chỉ chạy để tạo database MỚI; script dừng nếu THITRACNGHIEM đã tồn tại.
 Database đã tách bảng: chạy migrations/20261204-tiep-tuc-bai-thi-qua-ngay.sql.
 Schema cũ hơn: chạy migrations/20261204-dong-bo-bai-thi.sql trước bản qua-ngay.
 Thời gian thi lưu tổng mili giây; bài dở được tiếp tục qua ngày, không có PHIEN/CAPNHATCUOI.
 Login/certificate bootstrap được giữ từ bản xuất trước; phần còn lại xuất trực tiếp từ DB.
-Helper phục hồi master/msdb trên server mới: migrations/20261110-sao-luu-phuc-hoi.sql.
+Trên server mới, cài helper master/msdb và chạy các migration theo README.md.
 */""", prefix, "-- ========== 06. CAU TRUC BANG =========="]
 
     def emit(sql: str) -> None:
@@ -171,6 +182,8 @@ Helper phục hồi master/msdb trên server mới: migrations/20261110-sao-luu-
     parts.append("-- ========== 11. STORED PROCEDURE DANG CHAY ==========")
     module_scripts({"P"})
     parts.append(signatures)
+    for proc in teacher_procs:
+        emit("GRANT EXECUTE ON OBJECT::[dbo]." + ident(proc["name"]) + " TO [GiaoVien];")
     for grant in ("GRANT EXECUTE ON dbo.SP_DongBoThoiGianThi TO [sv];", "GRANT EXECUTE ON dbo.SP_TamDungBaiThi TO [sv];"):
         if grant not in signatures:
             emit(grant)
@@ -178,7 +191,7 @@ Helper phục hồi master/msdb trên server mới: migrations/20261110-sao-luu-
     for name, count in counts.items():
         emit("IF (SELECT COUNT_BIG(*) FROM dbo." + ident(name) + ") <> " + str(count)
              + " THROW 51203, N'Sai số dòng snapshot', 1;")
-    emit("PRINT N'Hoàn tất tạo database đồng bộ 2026-12-04.';")
+    emit("PRINT N'Hoàn tất tạo database.';")
     snapshot = "\n\n".join(parts).replace("\r\n", "\n") + "\n"
     output.write_text(snapshot, encoding="utf-8", newline="\n")
     print(f"Exported {len(tables)} tables, {len(modules)} SQL modules; row counts: {counts}")

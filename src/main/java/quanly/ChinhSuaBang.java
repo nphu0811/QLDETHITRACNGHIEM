@@ -242,7 +242,7 @@ final class ChinhSuaBang {
         return cacDongCanGhi;
     }
 
-    /** Cùng thứ tự với layCacDongCanGhi(), dùng để kiểm tra tên môn học cũ khi sửa. */
+    /** Cùng thứ tự với layCacDongCanGhi(), dùng để kiểm tra dữ liệu gốc và phục hồi cả đợt. */
     List<Object[]> layDuLieuGocCuaCacDongDaSua() {
         List<Object[]> cacDongGoc = new ArrayList<>();
         for (int dong : cacDongDaSua) {

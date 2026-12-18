@@ -101,7 +101,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
             return;
         }
         try {
-            QuanLyDAO.xoaLop(nguoiDung, ma);
+            QuanLyDAO.xoaLop(nguoiDung, List.of(LopHoc.tuDongBang(dong)));
             txtMaLop.setText("");
             txtTenLop.setText("");
             taiLop();
@@ -165,15 +165,14 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
                 return;
             }
 
-            List<LopHoc> danhSachCanGhi = new ArrayList<>();
-            for (Object[] dong : chinhSuaLop.layCacDongCanGhi()) {
-                danhSachCanGhi.add(LopHoc.tuDongBang(dong));
-            }
-
+            List<LopHoc> danhSachCanGhi = chinhSuaLop.layCacDongCanGhi().stream()
+                    .map(LopHoc::tuDongBang).toList();
             if (chinhSuaLop.dangOCheDoThemMoi()) {
                 QuanLyDAO.themLop(nguoiDung, danhSachCanGhi);
             } else {
-                QuanLyDAO.capNhatLop(nguoiDung, danhSachCanGhi);
+                List<LopHoc> duLieuCu = chinhSuaLop.layDuLieuGocCuaCacDongDaSua().stream()
+                        .map(LopHoc::tuDongBang).toList();
+                QuanLyDAO.hieuChinhLop(nguoiDung, duLieuCu, danhSachCanGhi);
             }
 
             chinhSuaLop.ketThucSauKhiGhiThanhCong();
@@ -205,7 +204,7 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
             return;
         }
         try {
-            QuanLyDAO.xoaSinhVien(nguoiDung, ma, lopDangChon);
+            QuanLyDAO.xoaSinhVien(nguoiDung, List.of(SinhVien.tuDongBang(dong)));
             taiSinhVien();
         } catch (SQLException e) {
             if (e.getErrorCode() == 547) {
@@ -271,15 +270,14 @@ public class NhapLopSinhVien extends javax.swing.JFrame {
                 return;
             }
 
-            List<SinhVien> danhSachCanGhi = new ArrayList<>();
-            for (Object[] dong : chinhSuaSinhVien.layCacDongCanGhi()) {
-                danhSachCanGhi.add(SinhVien.tuDongBang(dong));
-            }
-
+            List<SinhVien> danhSachCanGhi = chinhSuaSinhVien.layCacDongCanGhi().stream()
+                    .map(SinhVien::tuDongBang).toList();
             if (chinhSuaSinhVien.dangOCheDoThemMoi()) {
                 QuanLyDAO.themSinhVien(nguoiDung, danhSachCanGhi);
             } else {
-                QuanLyDAO.capNhatSinhVien(nguoiDung, danhSachCanGhi);
+                List<SinhVien> duLieuCu = chinhSuaSinhVien.layDuLieuGocCuaCacDongDaSua().stream()
+                        .map(SinhVien::tuDongBang).toList();
+                QuanLyDAO.hieuChinhSinhVien(nguoiDung, duLieuCu, danhSachCanGhi);
             }
 
             chinhSuaSinhVien.ketThucSauKhiGhiThanhCong();

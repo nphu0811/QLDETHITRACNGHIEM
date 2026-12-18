@@ -8,7 +8,7 @@ Trong các form Java, phần viết tay được xếp theo thứ tự: **khởi
 
 | Muốn đọc chức năng | Bắt đầu ở đâu |
 |---|---|
-| Thêm/sửa/xóa/phục hồi môn học | `quanly/NhapMonHoc.java`: các event handler gọi thẳng `QuanLyDAO.themMonHoc`, `capNhatMonHoc`, `xoaMonHoc`, `phucHoiMonHoc` |
+| Thêm/sửa/xóa/phục hồi môn học | `quanly/NhapMonHoc.java`: các event handler gọi thẳng `QuanLyDAO.themMonHoc`, `hieuChinhMonHoc`, `xoaMonHoc`, `phucHoiMonHoc` |
 | Các dòng đang thêm/sửa nhưng chưa ghi SQL | `quanly/ChinhSuaBang.java`: `xuLyNutThem`, `xuLyNutHieuChinh`, `layCacDongCanGhi`, `phucHoiThayDoiChuaGhi` |
 | SP và tham số của từng bảng quản lý | `connectionSQLServer/QuanLyDAO.java`: gom theo môn học, lớp, sinh viên, giáo viên, bộ đề và ca thi |
 | Chọn ca thi và điền bộ lọc | `thi/ChonCaThi.java`: `taiDanhSachCaThiTheoBoLoc`, `hienThiCaThiDangChonLenBoLoc` |
@@ -23,7 +23,11 @@ Trong các form Java, phần viết tay được xếp theo thứ tự: **khởi
 
 Mỗi lần chốt một dòng trong chế độ Thêm hoặc Hiệu chỉnh, `ChinhSuaBang` lưu một bước tạm. Khi Ghi thành công, Java lưu cả đợt vào một `ThaoTacUndo<T>` rồi xóa lịch sử tạm. Nếu ghi thất bại, bảng chờ vẫn giữ nguyên.
 
-Khi Phục hồi, Java đảo thêm thành xóa, xóa thành thêm và đổi chỗ dữ liệu trước/sau khi hiệu chỉnh. DAO gọi lại cùng SP nghiệp vụ. Mỗi SP trả về các dòng trước và sau thay đổi theo thứ tự khóa, bao gồm mã câu hỏi đã cấp. JDBC giữ giao dịch mở để Java đối chiếu kết quả với đợt cần phục hồi. Nếu có xung đột hoặc vi phạm khóa ngoại, cả đợt được hủy và bước đó vẫn ở đầu ngăn xếp.
+Mỗi nhóm Môn học, Lớp, Sinh viên, Giáo viên, Bộ đề và Ca thi có ba thủ tục riêng. Nút Ghi gọi `SP_Them...` hoặc `SP_HieuChinh...` theo chế độ của form. Nút Xóa gọi `SP_Xoa...`. Java giữ danh sách gốc và danh sách đã sửa. Riêng `SP_ThemBoDe` trả mã câu hỏi theo thứ tự nhập.
+
+Khi Phục hồi, Java đổi thêm thành xóa, xóa thành thêm hoặc đổi chỗ hai danh sách khi hiệu chỉnh. DAO gọi lại chính SP tương ứng. Mỗi SP chạy trong một giao dịch. Trước khi sửa hoặc xóa, SQL đối chiếu những dòng gốc với dữ liệu hiện tại. Nếu có xung đột, cả đợt bị hủy và bước đó vẫn ở đầu ngăn xếp.
+
+Cả 18 thủ tục gọi `SP_KhoaGhiQuanLy` để lấy khóa độc quyền dùng chung `GhiDanhMucQuanLy`. Giao dịch khác cùng xin khóa sẽ đợi tối đa 10 giây. SQL nhả khóa khi giao dịch hoàn tất hoặc bị hủy.
 
 Các lớp dữ liệu như `LopHoc`, `SinhVien`, `GiaoVien`, `CaThiQuanLy` và `DiemMonHoc` có trường mang tên nghiệp vụ. Với Java `record`, đọc trường bằng `caThi.maLop()` hoặc `caThi.lanThi()`. `tuDongBang` và `thanhDongBang` là chỗ đổi giữa đối tượng và các cột của `JTable`. Thời gian trong `BaiThi` có hậu tố `Millis`; `CaThi.getThoiLuongPhut()` trả thời lượng theo phút, chỉ số câu Java bắt đầu từ 0.
 
@@ -79,9 +83,10 @@ Xuất lại snapshot sau thay đổi DB bằng `python tools/export_database.py
 
 ## Cập nhật ngày 18/12/2026
 
-Trên máy chủ đã có ba role `GiaoVien`, các SP sao lưu và chứng thư quản lý tài khoản, chạy lần lượt hai file dưới đây bằng tài khoản quản trị với `sqlcmd -b -f 65001`. Sao lưu trước khi nâng cấp. Dừng các bản ứng dụng cũ trong lúc chuyển phiên bản.
+Trên máy chủ đã có ba role `GiaoVien`, các SP sao lưu và chứng thư quản lý tài khoản, chạy lần lượt các file dưới đây bằng tài khoản quản trị với `sqlcmd -b -f 65001`. Sao lưu trước khi nâng cấp. Dừng các bản ứng dụng cũ trong lúc chuyển phiên bản.
 
 1. `sql/migrations/20261218-tai-khoan-sao-luu.sql` bổ sung user còn thiếu theo SID, đồng bộ tạo và xóa user trong ba database và ký lại SP. Danh sách backup hiển thị mã và họ tên hiện tại của giáo viên nếu còn ánh xạ, nếu không thì dùng login gốc trong `msdb`.
-2. `sql/migrations/20261218-undo-tren-java.sql` cập nhật tám SP thêm, sửa, xóa và bỏ bảng lịch sử, SP phục hồi cùng chứng thư Undo cũ. Bản này thay thế `20261218-undo-theo-phien.sql`. Nếu đã cài bản tài khoản và sao lưu thì chỉ cần chạy file thứ hai.
+2. `sql/migrations/20261218-undo-tren-java.sql` cập nhật tám SP thêm, sửa, xóa và bỏ bảng lịch sử, SP phục hồi cùng chứng thư Undo cũ. Bản này thay thế `20261218-undo-theo-phien.sql`. Chạy xong bước này trước khi chuyển sang bản tách SP.
+3. `sql/migrations/20261218-v2-tach-thu-tuc.sql` thay năm SP ghi chung bằng các SP thêm, hiệu chỉnh và xóa riêng. Nếu đã cài hai bản trên thì chỉ cần chạy file thứ ba. Chạy hết file và kết thúc giao dịch nâng cấp trước khi thử các SP mới.
 
-Khi cài từ bản xuất cũ hoặc phục hồi file backup trước nâng cấp, chạy lại hai migration sau khi đã cài các thành phần trong `master` và `msdb`. Phục hồi riêng `THITRACNGHIEM` không phục hồi các login cấp máy chủ. Kiểm tra SID của các tài khoản đã tạo hoặc xóa kể từ lúc sao lưu.
+Khi cài từ bản xuất cũ hoặc phục hồi file backup trước nâng cấp, chạy lại các migration trên sau khi đã cài các thành phần trong `master` và `msdb`. Phục hồi riêng `THITRACNGHIEM` không phục hồi các login cấp máy chủ. Kiểm tra SID của các tài khoản đã tạo hoặc xóa kể từ lúc sao lưu.
