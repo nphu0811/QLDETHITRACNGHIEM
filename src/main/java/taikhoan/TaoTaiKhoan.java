@@ -109,7 +109,7 @@ public class TaoTaiKhoan extends javax.swing.JFrame {
         try {
             List<TaiKhoanGiaoVien> cacGiaoVien = QuanLyDAO.layTatCaGiaoVienTaiKhoan(nguoiDung);
             DefaultComboBoxModel<TaiKhoanGiaoVien> danhSachLuaChon = new DefaultComboBoxModel<>();
-            TaiKhoanGiaoVien giaoVienCanChon = new TaiKhoanGiaoVien("", "Chọn giáo viên", null);
+            TaiKhoanGiaoVien giaoVienCanChon = new TaiKhoanGiaoVien("", "Chọn giáo viên", null, "");
             danhSachLuaChon.addElement(giaoVienCanChon);
             for (TaiKhoanGiaoVien giaoVien : cacGiaoVien) {
                 danhSachLuaChon.addElement(giaoVien);
@@ -140,11 +140,7 @@ public class TaoTaiKhoan extends javax.swing.JFrame {
         txtMatKhau.setText("");
         txtXacNhanMatKhau.setText("");
         if (daDangNhap && daCoTaiKhoan) {
-            try {
-                txtLogin.setText(QuanLyDAO.layTenDangNhap(nguoiDung, muc.sidTaiKhoan()));
-            } catch (SQLException e) {
-                baoLoi(e);
-            }
+            txtLogin.setText(Objects.toString(muc.tenDangNhap(), ""));
         }
     }
 

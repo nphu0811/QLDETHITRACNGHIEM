@@ -55,17 +55,6 @@ public final class QuanLyDAO {
         return danhSach;
     }
 
-    public static String layTenDangNhap(PhienGiaoVien giaoVien, byte[] sidTaiKhoan) throws SQLException {
-        try (Connection ketNoi = giaoVien.moKetNoi();
-                PreparedStatement lenh = ketNoi.prepareStatement("SELECT SUSER_SNAME(?)")) {
-            lenh.setBytes(1, sidTaiKhoan);
-            lenh.setQueryTimeout(15);
-            try (ResultSet ketQua = lenh.executeQuery()) {
-                return ketQua.next() ? ketQua.getString(1) : null;
-            }
-        }
-    }
-
     public static void taoTaiKhoan(PhienGiaoVien giaoVien, String maGV, String login, String matKhau)
             throws SQLException {
         thucThiStoredProcedure(giaoVien, "{call dbo.SP_TaoTaiKhoanQuanLy(?, ?, ?)}", maGV, login, matKhau);
