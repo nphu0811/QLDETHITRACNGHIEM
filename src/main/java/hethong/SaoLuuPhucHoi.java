@@ -49,7 +49,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         initComponents();
 
         GiaoDienBang.apDungDinhDang(tblBanSaoLuu, scrBanSaoLuu,
-                new int[]{48, 156, 220}, new int[]{0, 1, 2});
+                new int[]{48, 150, 195, 260}, new int[]{0, 1, 2});
         tblBanSaoLuu.getColumnModel().getColumn(0).setHeaderValue("STT");
         tblBanSaoLuu.getColumnModel().getColumn(1).setHeaderValue("Chọn bản backup");
         GiaoDienBang.hienThiCotSoThuTu(tblBanSaoLuu, 0);
@@ -150,7 +150,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         DefaultTableModel moHinh = (DefaultTableModel) tblBanSaoLuu.getModel();
         moHinh.setRowCount(0);
         for (BanSaoLuu ban : danhSach) {
-            moHinh.addRow(new Object[]{ban, Boolean.FALSE, ban.ngayGio()});
+            moHinh.addRow(new Object[]{ban, Boolean.FALSE, ban.ngayGio(), ban.nguoiSaoLuu()});
         }
     }
 
@@ -343,9 +343,9 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
         tblBanSaoLuu.setForeground(new java.awt.Color(36, 43, 54));
         tblBanSaoLuu.setModel(new javax.swing.table.DefaultTableModel(
             new Object[][] {},
-            new String[] {"", "Chọn bản backup", "Ngày giờ backup"}
+            new String[] {"", "Chọn bản backup", "Ngày giờ backup", "Người sao lưu"}
         ) {
-            private final Class<?>[] types = {Object.class, Boolean.class, String.class};
+            private final Class<?>[] types = {Object.class, Boolean.class, String.class, String.class};
 
             @Override
             public Class<?> getColumnClass(int column) {
@@ -379,6 +379,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
             tblBanSaoLuu.getColumnModel().getColumn(1).setHeaderValue("<html><center>Chọn bản<br>backup</center></html>");
             tblBanSaoLuu.getColumnModel().getColumn(2).setMinWidth(160);
             tblBanSaoLuu.getColumnModel().getColumn(2).setPreferredWidth(210);
+            tblBanSaoLuu.getColumnModel().getColumn(3).setPreferredWidth(260);
         }
 
         chkResetFileSaoLuu.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -401,7 +402,7 @@ public class SaoLuuPhucHoi extends javax.swing.JFrame {
                     .addComponent(btnXoaLichSu, javax.swing.GroupLayout.PREFERRED_SIZE, 144, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(32, 58, 58)
                 .addGroup(pnlNoiDungLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                    .addComponent(scrBanSaoLuu, 365, 410, 550)
+                    .addComponent(scrBanSaoLuu, 480, 655, 850)
                     .addComponent(chkResetFileSaoLuu))
                 .addGap(12, 52, Short.MAX_VALUE))
         );

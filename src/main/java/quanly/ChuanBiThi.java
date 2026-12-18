@@ -23,6 +23,7 @@ import models.LopHoc;
 import models.MonHoc;
 import models.SoLuongCauHoiThi;
 import session.PhienGiaoVien;
+import session.LichSuUndo;
 
 /**
  * Đăng ký ca thi và kiểm tra ngày thi, số lượng câu hỏi trước khi ghi.
@@ -202,7 +203,9 @@ public class ChuanBiThi extends javax.swing.JFrame {
 
     private void capNhatTrangThaiNutVaONhap() {
         boolean daDangNhap = nguoiDung != null && nguoiDung.coThongTinDangNhap();
-        chinhSuaCaThi.capNhatGiaoDien(daDangNhap);
+        chinhSuaCaThi.capNhatGiaoDien(daDangNhap,
+                nguoiDung != null && nguoiDung.getLichSuUndo().coThePhucHoi(
+                        new LichSuUndo.PhamVi(LichSuUndo.Bang.CA_THI)));
         txtNgayThi.setEditable(false);
         lichNgayThi.setEnabled(daDangNhap && chinhSuaCaThi.dangThemHoacSua());
         btnKiemTraCauHoi.setEnabled(daDangNhap && chinhSuaCaThi.dangThemHoacSua());

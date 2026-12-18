@@ -9,6 +9,12 @@ public class PhienGiaoVien {
         Connection moKetNoi() throws SQLException;
     }
 
+    private final LichSuUndo lichSuUndo = new LichSuUndo();
+
+    public LichSuUndo getLichSuUndo() {
+        return lichSuUndo;
+    }
+
     private final CachMoKetNoi cachMoKetNoi;
     private final String tenDangNhap;
     private String maGV;

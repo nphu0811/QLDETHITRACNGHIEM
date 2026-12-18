@@ -19,7 +19,7 @@ public final class SaoLuuPhucHoiDAO {
     private static final DateTimeFormatter DINH_DANG_NGAY_GIO =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
-    public record BanSaoLuu(UUID maBanSaoLuu, int viTriTrongFile, String ngayGio) {
+    public record BanSaoLuu(UUID maBanSaoLuu, int viTriTrongFile, String ngayGio, String nguoiSaoLuu) {
     }
 
     private SaoLuuPhucHoiDAO() {
@@ -32,6 +32,8 @@ public final class SaoLuuPhucHoiDAO {
                 lenh.setQueryTimeout(60);
                 lenh.setNString(1, DUONG_DAN_SAO_LUU);
                 try (ResultSet rs = lenh.executeQuery()) {
+                    // Bản backup cũ có thể chứa phiên bản SP chỉ trả ba cột.
+                    boolean coNguoiSaoLuu = rs.getMetaData().getColumnCount() >= 4;
                     while (rs.next()) {
                         String chuoiUuid = rs.getString("backup_set_uuid");
                         int viTriTrongFile = rs.getInt("position");
@@ -39,7 +41,8 @@ public final class SaoLuuPhucHoiDAO {
                         if (chuoiUuid != null && ngayGio != null) {
                             UUID uuid = UUID.fromString(chuoiUuid.trim());
                             String hienThi = ngayGio.toLocalDateTime().format(DINH_DANG_NGAY_GIO);
-                            tuMsdb.add(new BanSaoLuu(uuid, viTriTrongFile, hienThi));
+                            String nguoi = coNguoiSaoLuu ? rs.getString("nguoi_sao_luu") : "Không rõ";
+                            tuMsdb.add(new BanSaoLuu(uuid, viTriTrongFile, hienThi, nguoi));
                         }
                     }
                 }
@@ -99,6 +102,7 @@ public final class SaoLuuPhucHoiDAO {
                 lenh.setNString(1, DUONG_DAN_SAO_LUU);
                 lenh.setInt(2, viTri);
                 lenh.execute();
+                giaoVien.getLichSuUndo().xoaTatCa();
             }
         }
     }

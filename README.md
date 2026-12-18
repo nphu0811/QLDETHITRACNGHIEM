@@ -17,7 +17,11 @@ Trong các form Java, phần viết tay được xếp theo thứ tự: **khởi
 | In bảng điểm | `baocao/BangDiemMonHoc.java`: nút In gọi lần lượt tìm ngày thi, tạo tham số, tạo bản in và mở cửa sổ xem |
 | Thông tin đăng nhập và mở kết nối | `session/PhienGiaoVien.java`, `session/PhienSinhVien.java`, `connectionSQLServer/KetNoiSQL.java` |
 
-`ChinhSuaBang` chỉ giữ thay đổi trên giao diện. Form kiểm tra, xác nhận rồi gọi DAO; chỉ khi DAO thành công mới xóa trạng thái chờ và tải lại danh sách. Phục hồi khi đang nhập sẽ hoàn tác thay đổi chưa ghi; phục hồi ở chế độ xem gọi SP hiện có. `I/U/D/R` lần lượt là thêm/sửa/xóa/phục hồi, chỉ được chọn bên trong DAO.
+`ChinhSuaBang` chỉ giữ thay đổi trên giao diện. Form kiểm tra, xác nhận rồi gọi DAO; chỉ khi DAO thành công mới xóa trạng thái chờ và tải lại danh sách. Phục hồi khi đang nhập sẽ hoàn tác thay đổi chưa ghi.
+
+Ở chế độ xem, mỗi lần ghi hoặc xóa thành công tạo một bước trong `session/LichSuUndo` của `PhienGiaoVien`. Môn học, lớp, giáo viên, bộ đề và ca thi có các ngăn xếp riêng. Sinh viên có một ngăn xếp cho mỗi lớp. Chuyển màn hình vẫn giữ lịch sử. Đăng xuất, đóng ứng dụng hoặc phục hồi database thành công sẽ xóa lịch sử của phiên hiện tại.
+
+SQL Server ký dữ liệu trước và sau mỗi đợt ghi. Khi Undo, SP kiểm tra chữ ký, người dùng, phạm vi và dữ liệu hiện tại. Nếu có xung đột hoặc vi phạm khóa ngoại, bước đó vẫn ở đầu ngăn xếp.
 
 Các lớp dữ liệu như `LopHoc`, `SinhVien`, `GiaoVien`, `CaThiQuanLy` và `DiemMonHoc` có trường mang tên nghiệp vụ. Với Java `record`, đọc trường bằng `caThi.maLop()` hoặc `caThi.lanThi()`. `tuDongBang` và `thanhDongBang` là chỗ đổi giữa đối tượng và các cột của `JTable`. Thời gian trong `BaiThi` có hậu tố `Millis`; `CaThi.getThoiLuongPhut()` trả thời lượng theo phút, chỉ số câu Java bắt đầu từ 0.
 
@@ -69,3 +73,13 @@ Có thể đổi đích kết nối bằng `-Dthitracnghiem.server=localhost:143
 Ảnh và log kiểm tra nằm trong `target/verify-bon-van-de` và `target/verify-sql.log`. Các script kiểm tra/generator giao diện cũ đã được chuyển vào bản sao source; không dùng chúng với schema mới.
 
 Xuất lại snapshot sau thay đổi DB bằng `python tools/export_database.py`. Công cụ cần file `sql/THITRACNGHIEM-full.sql` local làm mẫu; chỉ đọc DB, giữ phần bootstrap login/certificate của bản SQL hiện có và xuất lại các bảng, dữ liệu, constraint, trigger và SP. Khi thêm login hoặc sửa cơ chế certificate phải cập nhật cả phần bootstrap đó.
+
+
+## Cập nhật ngày 18/12/2026
+
+Trên máy chủ đã có ba role `GiaoVien`, các SP sao lưu và chứng thư quản lý tài khoản, chạy lần lượt hai file dưới đây bằng tài khoản quản trị với `sqlcmd -b -f 65001`. Sao lưu trước khi nâng cấp. Dừng các bản ứng dụng cũ trong lúc chuyển phiên bản.
+
+1. `sql/migrations/20261218-tai-khoan-sao-luu.sql` bổ sung user còn thiếu theo SID, đồng bộ tạo và xóa user trong ba database và ký lại SP. Danh sách backup hiển thị mã và họ tên hiện tại của giáo viên nếu còn ánh xạ, nếu không thì dùng login gốc trong `msdb`.
+2. `sql/migrations/20261218-undo-theo-phien.sql` chuyển lịch sử sang Java và bỏ bảng `LichSuQuanLy` cùng lịch sử cũ. Chứng thư `TTN_Undo` cần database master key của hệ thống đã cài.
+
+Khi cài từ bản xuất cũ hoặc phục hồi file backup trước nâng cấp, chạy lại hai migration sau khi đã cài các thành phần trong `master` và `msdb`. Phục hồi riêng `THITRACNGHIEM` không phục hồi các login cấp máy chủ. Kiểm tra SID của các tài khoản đã tạo hoặc xóa kể từ lúc sao lưu.

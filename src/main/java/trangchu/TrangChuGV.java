@@ -26,7 +26,6 @@ public class TrangChuGV extends javax.swing.JFrame {
     public TrangChuGV(PhienGiaoVien nguoiDung) {
         initComponents();
         this.nguoiDung = nguoiDung;
-        connectionSQLServer.QuanLyDAO.xoaLichSuPhucHoi(nguoiDung);
         if (nguoiDung != null) {
             txtMaNguoiDung.setText(nguoiDung.getMaGV());
             txtHoTen.setText(nguoiDung.getHo() + " " + nguoiDung.getTen());
@@ -94,7 +93,6 @@ public class TrangChuGV extends javax.swing.JFrame {
     }//GEN-LAST:event_btnDangXuatActionPerformed
 
     private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThoatActionPerformed
-        connectionSQLServer.QuanLyDAO.xoaLichSuPhucHoi(nguoiDung);
         System.exit(0);
     }//GEN-LAST:event_btnThoatActionPerformed
 
@@ -126,8 +124,8 @@ public class TrangChuGV extends javax.swing.JFrame {
 
     public static void dangXuatTu(JFrame form) {
         TrangChuGV trangChu = timTrangChuChuaForm(form);
-        if (trangChu != null) {
-            connectionSQLServer.QuanLyDAO.xoaLichSuPhucHoi(trangChu.nguoiDung);
+        if (trangChu != null && trangChu.nguoiDung != null) {
+            trangChu.nguoiDung.getLichSuUndo().xoaTatCa();
         }
         new dangNhapdangKy.DangNhap().setVisible(true);
         if (trangChu != null) {

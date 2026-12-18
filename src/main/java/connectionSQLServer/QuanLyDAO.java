@@ -3,7 +3,6 @@ package connectionSQLServer;
 import com.microsoft.sqlserver.jdbc.SQLServerDataTable;
 import java.sql.CallableStatement;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
@@ -18,6 +17,8 @@ import models.MonHoc;
 import models.SinhVien;
 import models.SoLuongCauHoiThi;
 import models.TaiKhoanGiaoVien;
+import session.LichSuUndo.Bang;
+import session.LichSuUndo.PhamVi;
 import session.PhienGiaoVien;
 
 /** Gọi các SP hiện có. Form gọi hàm theo nghiệp vụ; mã I/U/D/R chỉ dùng trong DAO. */
@@ -98,7 +99,7 @@ public final class QuanLyDAO {
         for (MonHoc monHoc : cacMonHocMoi) {
             bang.addRow(monHoc.getMaMH(), monHoc.getTenMH(), null);
         }
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_ThemMonHoc(?, ?, ?)}", null, null, bang);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.MON_HOC), "{call dbo.SP_ThemMonHoc(?, ?, ?)}", null, null, bang);
     }
 
     public static void capNhatMonHoc(PhienGiaoVien giaoVien,
@@ -109,16 +110,17 @@ public final class QuanLyDAO {
             MonHoc monHocCu = cacMonHocTruocKhiSua.get(viTri);
             bang.addRow(monHocMoi.getMaMH(), monHocMoi.getTenMH(), monHocCu.getTenMH());
         }
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_HieuChinhMonHoc(?, ?, ?, ?)}", null, null, null, bang);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.MON_HOC), "{call dbo.SP_HieuChinhMonHoc(?, ?, ?, ?)}", null, null, null, bang);
     }
 
     public static void xoaMonHoc(PhienGiaoVien giaoVien, String maMH, String tenCu)
             throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_XoaMonHoc(?, ?)}", maMH, tenCu);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.MON_HOC), "{call dbo.SP_XoaMonHoc(?, ?)}", maMH, tenCu);
     }
 
     public static void phucHoiMonHoc(PhienGiaoVien giaoVien) throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_PhucHoiMonHoc()}");
+        giaoVien.getLichSuUndo().phucHoi(new PhamVi(Bang.MON_HOC), buoc ->
+                thucThiStoredProcedure(giaoVien, "{call dbo.SP_PhucHoiMonHoc(?)}", buoc));
     }
 
     // LỚP HỌC
@@ -155,16 +157,17 @@ public final class QuanLyDAO {
         for (LopHoc lop : danhSach) {
             bang.addRow(lop.maLop(), lop.tenLop());
         }
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiLop(?, ?, ?, ?)}", thaoTac, null, null, bang);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.LOP), "{call dbo.SP_GhiLop(?, ?, ?, ?)}", thaoTac, null, null, bang);
     }
 
     public static void xoaLop(PhienGiaoVien giaoVien, String maLop)
             throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiLop(?, ?)}", "D", maLop);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.LOP), "{call dbo.SP_GhiLop(?, ?)}", "D", maLop);
     }
 
     public static void phucHoiLop(PhienGiaoVien giaoVien) throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiLop(?)}", "R");
+        giaoVien.getLichSuUndo().phucHoi(new PhamVi(Bang.LOP), buoc ->
+                thucThiStoredProcedure(giaoVien, "EXEC dbo.SP_GhiLop @ThaoTac = 'R', @Buoc = ?", buoc));
     }
 
     // SINH VIÊN
@@ -197,6 +200,9 @@ public final class QuanLyDAO {
 
     private static void ghiSinhVien(PhienGiaoVien giaoVien, String thaoTac, List<SinhVien> danhSach)
             throws SQLException {
+        if (danhSach.isEmpty()) {
+            throw new SQLException("Chưa có sinh viên để ghi.");
+        }
         SQLServerDataTable bang = taoBangThamSoChoStoredProcedure("DongSinhVienChoGhi", "MASV", "HO", "TEN");
         bang.addColumnMetadata("NGAYSINH", Types.DATE);
         bang.addColumnMetadata("DIACHI", Types.NVARCHAR);
@@ -205,17 +211,19 @@ public final class QuanLyDAO {
             bang.addRow(sinhVien.maSV(), sinhVien.ho(), sinhVien.ten(),
                     sinhVien.ngaySinh(), sinhVien.diaChi(), sinhVien.maLop());
         }
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiSinhVien(?, ?, ?, ?, ?, ?, ?, ?)}",
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.SINH_VIEN, danhSach.get(0).maLop()),
+                "{call dbo.SP_GhiSinhVien(?, ?, ?, ?, ?, ?, ?, ?)}",
                 thaoTac, null, null, null, null, null, null, bang);
     }
 
     public static void xoaSinhVien(PhienGiaoVien giaoVien, String maSV, String maLop)
             throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiSinhVien(?, ?, ?)}", "D", maSV, maLop);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.SINH_VIEN, maLop), "{call dbo.SP_GhiSinhVien(?, ?, ?)}", "D", maSV, maLop);
     }
 
     public static void phucHoiSinhVien(PhienGiaoVien giaoVien, String maLop) throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiSinhVien(?, ?, ?)}", "R", null, maLop);
+        giaoVien.getLichSuUndo().phucHoi(new PhamVi(Bang.SINH_VIEN, maLop), buoc ->
+                thucThiStoredProcedure(giaoVien, "EXEC dbo.SP_GhiSinhVien @ThaoTac = 'R', @MaLop = ?, @Buoc = ?", maLop, buoc));
     }
 
     // GIÁO VIÊN
@@ -253,17 +261,18 @@ public final class QuanLyDAO {
             bang.addRow(giaoVienCanGhi.maGV(), giaoVienCanGhi.ho(), giaoVienCanGhi.ten(),
                     giaoVienCanGhi.soDienThoai(), giaoVienCanGhi.diaChi());
         }
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiGiaoVien(?, ?, ?, ?, ?, ?, ?)}",
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.GIAO_VIEN), "{call dbo.SP_GhiGiaoVien(?, ?, ?, ?, ?, ?, ?)}",
                 thaoTac, null, null, null, null, null, bang);
     }
 
     public static void xoaGiaoVien(PhienGiaoVien giaoVien, String maGV)
             throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiGiaoVien(?, ?)}", "D", maGV);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.GIAO_VIEN), "{call dbo.SP_GhiGiaoVien(?, ?)}", "D", maGV);
     }
 
     public static void phucHoiGiaoVien(PhienGiaoVien giaoVien) throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiGiaoVien(?)}", "R");
+        giaoVien.getLichSuUndo().phucHoi(new PhamVi(Bang.GIAO_VIEN), buoc ->
+                thucThiStoredProcedure(giaoVien, "EXEC dbo.SP_GhiGiaoVien @ThaoTac = 'R', @Buoc = ?", buoc));
     }
 
     // BỘ ĐỀ
@@ -309,17 +318,18 @@ public final class QuanLyDAO {
                     cauHoi.noiDung(), cauHoi.phuongAnA(), cauHoi.phuongAnB(),
                     cauHoi.phuongAnC(), cauHoi.phuongAnD(), cauHoi.dapAn(), null);
         }
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiBoDe(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}",
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.BO_DE), "{call dbo.SP_GhiBoDe(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}",
                 thaoTac, null, null, null, null, null, null, null, null, null, bang);
     }
 
     public static void xoaCauHoi(PhienGiaoVien giaoVien, int soCau)
             throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiBoDe(?, ?)}", "D", soCau);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.BO_DE), "{call dbo.SP_GhiBoDe(?, ?)}", "D", soCau);
     }
 
     public static void phucHoiBoDe(PhienGiaoVien giaoVien) throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiBoDe(?)}", "R");
+        giaoVien.getLichSuUndo().phucHoi(new PhamVi(Bang.BO_DE), buoc ->
+                thucThiStoredProcedure(giaoVien, "EXEC dbo.SP_GhiBoDe @ThaoTac = 'R', @Buoc = ?", buoc));
     }
 
     public static SoLuongCauHoiThi demCauHoiThi(PhienGiaoVien giaoVien, String maMH, String trinhDo)
@@ -360,20 +370,21 @@ public final class QuanLyDAO {
             bang.addRow(caThi.maLop(), caThi.maMH(), caThi.lanThi(), caThi.trinhDo(),
                     caThi.ngayThi(), caThi.soCauThi(), caThi.thoiGianThi(), null);
         }
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiCaThiQuanLy(?, ?, ?, ?, ?, ?, ?, ?, ?)}",
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.CA_THI), "{call dbo.SP_GhiCaThiQuanLy(?, ?, ?, ?, ?, ?, ?, ?, ?)}",
                 thaoTac, null, null, null, null, null, null, null, bang);
     }
 
     public static void xoaCaThi(PhienGiaoVien giaoVien, String maLop, String maMH, int lan)
             throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiCaThiQuanLy(?, ?, ?, ?)}", "D", maLop, maMH, lan);
+        ghiVaLuuUndo(giaoVien, new PhamVi(Bang.CA_THI), "{call dbo.SP_GhiCaThiQuanLy(?, ?, ?, ?)}", "D", maLop, maMH, lan);
     }
 
     public static void phucHoiCaThi(PhienGiaoVien giaoVien) throws SQLException {
-        thucThiStoredProcedure(giaoVien, "{call dbo.SP_GhiCaThiQuanLy(?)}", "R");
+        giaoVien.getLichSuUndo().phucHoi(new PhamVi(Bang.CA_THI), buoc ->
+                thucThiStoredProcedure(giaoVien, "EXEC dbo.SP_GhiCaThiQuanLy @ThaoTac = 'R', @Buoc = ?", buoc));
     }
 
-    // BẢNG ĐIỂM VÀ LỊCH SỬ PHỤC HỒI
+    // BẢNG ĐIỂM
 
     public static ArrayList<DiemMonHoc> layBangDiemMonHoc(PhienGiaoVien giaoVien, String maLop, String maMH, int lan)
             throws SQLException {
@@ -384,15 +395,30 @@ public final class QuanLyDAO {
         return danhSach;
     }
 
-    public static void xoaLichSuPhucHoi(PhienGiaoVien giaoVien) {
-        if (giaoVien == null || !giaoVien.coThongTinDangNhap()) {
-            return;
-        }
+    private static void ghiVaLuuUndo(PhienGiaoVien giaoVien, PhamVi phamVi, String sql, Object... thamSo)
+            throws SQLException {
+        String buoc;
         try (Connection ketNoi = giaoVien.moKetNoi();
-             PreparedStatement lenh = ketNoi.prepareStatement(
-                     "DELETE FROM dbo.LichSuQuanLy WHERE TaiKhoan = SUSER_SID(ORIGINAL_LOGIN())")) {
-            lenh.executeUpdate();
-        } catch (SQLException ignored) {
+                CallableStatement lenh = ketNoi.prepareCall(sql)) {
+            // Nếu DB vừa được phục hồi từ bản cũ và SP chưa trả bước Undo, hủy cả lần ghi.
+            ketNoi.setAutoCommit(false);
+            try {
+                ganThamSo(lenh, thamSo);
+                try (ResultSet ketQua = lenh.executeQuery()) {
+                    if (!ketQua.next() || (buoc = ketQua.getNString("BuocUndo")) == null) {
+                        throw new SQLException("Không nhận được dữ liệu phục hồi từ SQL Server.");
+                    }
+                }
+                ketNoi.commit();
+            } catch (SQLException loi) {
+                try {
+                    ketNoi.rollback();
+                } catch (SQLException loiHuy) {
+                    loi.addSuppressed(loiHuy);
+                }
+                throw loi;
+            }
+            giaoVien.getLichSuUndo().ghiNhan(phamVi, buoc);
         }
     }
 

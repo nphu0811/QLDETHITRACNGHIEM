@@ -17,6 +17,7 @@ import javax.swing.text.DocumentFilter;
 import javax.swing.text.JTextComponent;
 import models.GiaoVien;
 import session.PhienGiaoVien;
+import session.LichSuUndo;
 
 /**
  * Quản lý giáo viên: nhập và kiểm tra thông tin, thêm, sửa, xóa và phục hồi.
@@ -193,7 +194,9 @@ public class NhapGiaoVien extends javax.swing.JFrame {
     private ArrayList<GiaoVien> danhSachGiaoVien = new ArrayList<>();
 
     private void capNhatTrangThaiNutVaONhap() {
-        chinhSuaGiaoVien.capNhatGiaoDien(nguoiDung != null && nguoiDung.coThongTinDangNhap());
+        chinhSuaGiaoVien.capNhatGiaoDien(nguoiDung != null && nguoiDung.coThongTinDangNhap(),
+                nguoiDung != null && nguoiDung.getLichSuUndo().coThePhucHoi(
+                        new LichSuUndo.PhamVi(LichSuUndo.Bang.GIAO_VIEN)));
     }
 
     private void taiGiaoVien() {

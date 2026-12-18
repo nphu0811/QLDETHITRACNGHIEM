@@ -126,7 +126,7 @@ final class ChinhSuaBang {
         return cheDo == CheDoChinhSua.THEM_MOI;
     }
 
-    void capNhatGiaoDien(boolean choPhep) {
+    void capNhatGiaoDien(boolean choPhep, boolean coLichSu) {
         boolean xem = choPhep && !dangThemHoacSua();
         bang.setEnabled(choPhep);
         cacNut.them.setEnabled(choPhep && cheDo != CheDoChinhSua.HIEU_CHINH);
@@ -142,7 +142,7 @@ final class ChinhSuaBang {
         if (cacNut.oTim != null) {
             cacNut.oTim.setEnabled(xem);
         }
-        cacNut.phucHoi.setEnabled(xem);
+        cacNut.phucHoi.setEnabled(xem && coLichSu);
         cacNut.ghi.setEnabled(false);
         for (JComponent o : cacONhap) {
             boolean sua = choPhep && dangThemHoacSua() && (dangOCheDoThemMoi() || !cacOKhongChoSuaKhoa.contains(o));
