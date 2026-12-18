@@ -48,13 +48,27 @@ public class LamBaiThi extends javax.swing.JFrame {
         this(null, null);
     }
 
+    // Đường vào từ trang chủ khi sinh viên tiếp tục bài đang làm.
     public LamBaiThi(PhienSinhVien nguoiDung, CaThi caThi) {
+        this(nguoiDung);
+        if (nguoiDung != null && caThi != null) {
+            this.caThi = caThi;
+            moBaiThi();
+        }
+    }
+
+    static void moBaiDaTai(PhienSinhVien nguoiDung, BaiThi baiThi) {
+        LamBaiThi manHinh = new LamBaiThi(nguoiDung);
+        manHinh.setVisible(true);
+        manHinh.hienThiBaiThi(baiThi);
+    }
+
+    private LamBaiThi(PhienSinhVien nguoiDung) {
         initComponents();
 
         GiaoDienBang.apDungDinhDang(tblCauThi, scrTblCauThi,
                 new int[]{64, 112}, new int[]{0, 1});
         this.nguoiDung = nguoiDung;
-        this.caThi = caThi;
         if (nguoiDung != null) {
             txtHoTen.setText(nguoiDung.getHo() + " " + nguoiDung.getTen());
             txtMaSV.setText(nguoiDung.getMaSV());
@@ -74,9 +88,7 @@ public class LamBaiThi extends javax.swing.JFrame {
         });
         getContentPane().setBackground(new java.awt.Color(245, 246, 248));
         setLocationRelativeTo(null);
-        if (nguoiDung != null && caThi != null) {
-            moBaiThi();
-        } else {
+        if (nguoiDung == null) {
             lblMoTa.setText("Chọn ca thi sau khi đăng nhập sinh viên.");
         }
     }

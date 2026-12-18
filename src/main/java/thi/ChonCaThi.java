@@ -18,6 +18,7 @@ import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
+import models.BaiThi;
 import models.CaThi;
 import models.MonHoc;
 import session.PhienSinhVien;
@@ -34,7 +35,6 @@ public class ChonCaThi extends javax.swing.JFrame {
     private boolean dangNapMonHoc = true;
     private boolean dangDienBoLocTuDongDangChon;
     private int maLanTaiCaThiMoiNhat;
-    private CaThi caThi;
 
     private static boolean ngayThiHopLe(LocalDate ngay) {
         return ngay != null && ngay.getYear() <= 9999 && !ngay.isBefore(LocalDate.now(MUI_GIO_VIET_NAM));
@@ -82,7 +82,6 @@ public class ChonCaThi extends javax.swing.JFrame {
         // Khi tải lại danh sách, bỏ ca đã chọn và chờ dữ liệu mới.
         int maLanTaiDangXuLy = ++maLanTaiCaThiMoiNhat;
         tblCaThi.clearSelection();
-        caThi = null;
         btnBatDauThi.setEnabled(false);
 
         new SwingWorker<ArrayList<CaThi>, Void>() {
@@ -223,11 +222,31 @@ public class ChonCaThi extends javax.swing.JFrame {
         for (int cot = 0; cot < dongDuocChon.length; cot++) {
             dongDuocChon[cot] = model.getValueAt(row, cot);
         }
-        caThi = CaThi.tuDongBang(dongDuocChon);
+        CaThi caThi = CaThi.tuDongBang(dongDuocChon);
+        // Để SQL kiểm tra ngày và lớp trước khi chuyển màn hình.
+        setEnabled(false);
+        new SwingWorker<BaiThi, Void>() {
+            @Override
+            protected BaiThi doInBackground() throws SQLException {
+                return ThiDAO.moBaiThi(nguoiDung, caThi);
+            }
 
-        // SQL kiểm tra ngày được bắt đầu; Java chỉ đọc đúng dòng đang chọn.
-        new thi.LamBaiThi(nguoiDung, caThi).setVisible(true);
-        dispose();
+            @Override
+            protected void done() {
+                if (!isDisplayable()) {
+                    return;
+                }
+                setEnabled(true);
+                try {
+                    LamBaiThi.moBaiDaTai(nguoiDung, get());
+                    dispose();
+                } catch (ExecutionException e) {
+                    JOptionPane.showMessageDialog(ChonCaThi.this, e.getCause().getMessage());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }.execute();
     }//GEN-LAST:event_btnBatDauThiActionPerformed
 
     private void btnTroVeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTroVeActionPerformed
